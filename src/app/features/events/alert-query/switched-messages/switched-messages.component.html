@@ -1,0 +1,289 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
+    <app-search-criteria-layout 
+      [title]="'Switched Messages - Search Criteria'"
+      [loading]="loading"
+      [submitDisabled]="searchForm.invalid"
+      [hasDisplayOptions]="true"
+      [collapsed]="searchCriteriaCollapsed"
+      (collapsedChange)="searchCriteriaCollapsed = $event"
+      submitLabel="Search"
+      resetLabel="Reset"
+      submitIcon="search"
+      resetIcon="refresh"
+      (submitClicked)="onSubmit()"
+      (resetClicked)="onReset()">
+      <div class="search-criteria">
+      <div class="search-row">
+        <!-- Message Types (Multi-select with search) - First Row -->
+        <mat-form-field appearance="outline" class="message-types-field">
+          <mat-label>Message Types</mat-label>
+          <mat-select formControlName="messageTypes" multiple required panelClass="message-types-panel">
+            <mat-select-trigger>
+              <span *ngIf="searchForm.value.messageTypes?.length > 0">
+                {{searchForm.value.messageTypes.length}} type(s) selected
+              </span>
+            </mat-select-trigger>
+            
+            <!-- Search option - not selectable -->
+            <mat-option class="search-option" (click)="$event.stopPropagation()" [disabled]="true">
+              <input class="search-input" 
+                     [value]="messageTypeSearchText"
+                     (input)="messageTypeSearchText = $any($event.target).value"
+                     placeholder="Type to search..." 
+                     (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()">
+              <mat-icon class="search-icon">search</mat-icon>
+              <button mat-icon-button class="clear-button" 
+                      *ngIf="messageTypeSearchText" 
+                      (click)="messageTypeSearchText = ''; $event.stopPropagation()" 
+                      type="button"
+                      tabindex="-1">
+                <mat-icon>clear</mat-icon>
+              </button>
+            </mat-option>
+            
+            <mat-option *ngFor="let type of sortedMessageTypes$ | async" [value]="type.value">
+              {{type.label}}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>filter_list</mat-icon>
+          <mat-hint>Select one or more message types (scroll to view all {{ (messageTypes$ | async)?.length || 0 }} options)</mat-hint>
+        </mat-form-field>
+
+        <!-- Date/Time Range -->
+        <app-date-time-range [formGroup]="searchForm"></app-date-time-range>
+      </div>
+      </div>
+
+      <app-display-options
+        display-options
+        [collapsed]="displayOptionsCollapsed"
+        [formGroup]="searchForm"
+        [optionalColumns]="optionalColumns"
+        [limitLabel]="'Message Limit'"
+        (collapsedChange)="displayOptionsCollapsed = $event"
+        (columnToggled)="onColumnToggle($event)"
+        (selectAllClicked)="selectAllColumns()"
+        (deselectAllClicked)="deselectAllColumns()">
+      </app-display-options>
+    </app-search-criteria-layout>
+  </form>
+
+  <!-- Results Section -->
+  <mat-card class="results-card" *ngIf="resultsSubmitted">
+    <mat-card-header>
+      <div class="header-bar">
+        <div class="header-info">
+          <mat-card-title>Switched Messages </mat-card-title>
+          <mat-card-subtitle>{{ dataSource.data.length }} message(s) found</mat-card-subtitle>
+        </div>
+        
+        <div class="header-actions">
+          <mat-paginator 
+            [length]="dataSource.data.length"
+            [pageSizeOptions]="[5, 10, 25, 50, 100]"
+            [pageSize]="10"
+            showFirstLastButtons
+            aria-label="Select page">
+          </mat-paginator>
+          
+          <button mat-icon-button [matMenuTriggerFor]="exportMenu" *ngIf="dataSource.data.length > 0" class="export-button">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+      </div>
+      
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item (click)="exportData('csv')">
+          <mat-icon>description</mat-icon>
+          <span>Export as CSV</span>
+        </button>
+        <button mat-menu-item (click)="exportData('excel')">
+          <mat-icon>table_chart</mat-icon>
+          <span>Export as Excel</span>
+        </button>
+        <button mat-menu-item (click)="exportData('json')">
+          <mat-icon>code</mat-icon>
+          <span>Export as JSON</span>
+        </button>
+        <button mat-menu-item (click)="exportData('xml')">
+          <mat-icon>integration_instructions</mat-icon>
+          <span>Export as XML</span>
+        </button>
+      </mat-menu>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="table-container" [class.loading]="loading">
+        <table mat-table [dataSource]="dataSource" matSort class="results-table">
+          <!-- Base Columns -->
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Timestamp</th>
+            <td mat-cell *matCellDef="let message">{{ message.timestamp | date:'medium' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="messageType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Message Type</th>
+            <td mat-cell *matCellDef="let message">{{ message.messageType }}</td>
+          </ng-container>
+
+          <!-- Optional Columns -->
+          <ng-container matColumnDef="messageClass">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Message Class</th>
+            <td mat-cell *matCellDef="let message">{{ message.messageClass }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="openIndicator">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Open Indicator</th>
+            <td mat-cell *matCellDef="let message">{{ message.openIndicator }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="closedDateTime">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Closed Date/Time</th>
+            <td mat-cell *matCellDef="let message">{{ message.closedDateTime | date:'short' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="statusCode">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status Code</th>
+            <td mat-cell *matCellDef="let message">{{ message.statusCode }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="flightDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Flight Date</th>
+            <td mat-cell *matCellDef="let message">{{ message.flightDate | date:'shortDate' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="flightNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Flight Number</th>
+            <td mat-cell *matCellDef="let message">{{ message.flightNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="flightLeg">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Flight Leg</th>
+            <td mat-cell *matCellDef="let message">{{ message.flightLeg }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="launchStage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Launch Stage</th>
+            <td mat-cell *matCellDef="let message">{{ message.launchStage }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aircraftTailNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Aircraft Tail #</th>
+            <td mat-cell *matCellDef="let message">{{ message.aircraftTailNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aircraftRegistration">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Aircraft Reg</th>
+            <td mat-cell *matCellDef="let message">{{ message.aircraftRegistration }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aircraftFleetSeries">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Fleet/Series</th>
+            <td mat-cell *matCellDef="let message">{{ message.aircraftFleetSeries }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="equipmentType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Equipment Type</th>
+            <td mat-cell *matCellDef="let message">{{ message.equipmentType }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="stationIATA">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Station (IATA)</th>
+            <td mat-cell *matCellDef="let message">{{ message.stationIATA }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="stationICAO">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Station (ICAO)</th>
+            <td mat-cell *matCellDef="let message">{{ message.stationICAO }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="originStationIATA">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Origin (IATA)</th>
+            <td mat-cell *matCellDef="let message">{{ message.originStationIATA }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="originStationICAO">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Origin (ICAO)</th>
+            <td mat-cell *matCellDef="let message">{{ message.originStationICAO }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="destinationStationIATA">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Destination (IATA)</th>
+            <td mat-cell *matCellDef="let message">{{ message.destinationStationIATA }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="destinationStationICAO">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Destination (ICAO)</th>
+            <td mat-cell *matCellDef="let message">{{ message.destinationStationICAO }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="gate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Gate</th>
+            <td mat-cell *matCellDef="let message">{{ message.gate }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="departureGate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Dep Gate</th>
+            <td mat-cell *matCellDef="let message">{{ message.departureGate }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="arrivalGate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Arr Gate</th>
+            <td mat-cell *matCellDef="let message">{{ message.arrivalGate }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="departureRampZone">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Dep Ramp Zone</th>
+            <td mat-cell *matCellDef="let message">{{ message.departureRampZone }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="arrivalRampZone">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Arr Ramp Zone</th>
+            <td mat-cell *matCellDef="let message">{{ message.arrivalRampZone }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="comments">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Comments</th>
+            <td mat-cell *matCellDef="let message">{{ message.comments }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="messageContent">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Message Content</th>
+            <td mat-cell *matCellDef="let message">{{ message.messageContent }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div class="loading-container" *ngIf="loading">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Searching switched messages...</p>
+      </div>
+
+      <div class="no-data" *ngIf="!loading && dataSource.data.length === 0">
+        <mat-icon>info</mat-icon>
+        <p>No switched messages found for the specified criteria</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,162 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <mat-card class="criteria-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>settings</mat-icon>
+        Callsign Conflicts - Configuration
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="configForm" (ngSubmit)="onSubmit()">
+        <!-- Global Parameters -->
+        <div class="section-header">
+          <div class="section-title">
+            <h3>Global Parameters</h3>
+            <p>Fallback values when no station override exists</p>
+          </div>
+          <button mat-raised-button color="primary" type="button" (click)="onReset()" [disabled]="loading || saving">
+            <mat-icon>refresh</mat-icon>
+            Reload
+          </button>
+        </div>
+
+        <div class="table-wrapper" formArrayName="globals">
+          <table class="mat-elevation-z1">
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th>Value (minutes)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of globals.controls; let i = index" [formGroupName]="i">
+                <td>
+                  <mat-form-field appearance="outline" class="full-width">
+                    <input matInput formControlName="key" readonly>
+                  </mat-form-field>
+                </td>
+                <td>
+                  <mat-form-field appearance="outline" class="full-width">
+                    <input matInput type="number" formControlName="value" min="0">
+                  </mat-form-field>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Station Overrides -->
+        <div class="section-header overrides">
+          <div class="section-title">
+            <h3>Station Overrides</h3>
+            <p>Override values for specific stations</p>
+          </div>
+          <button mat-raised-button color="primary" type="button" (click)="addOverride()" [disabled]="loading || saving">
+            <mat-icon>add</mat-icon>
+            Add Station
+          </button>
+        </div>
+
+        <div class="table-wrapper" formArrayName="overrides">
+          <table class="mat-elevation-z1">
+            <thead>
+              <tr>
+                <th>IATA</th>
+                <th>ICAO</th>
+                <th>Name</th>
+                <th>Overlap Min</th>
+                <th>In-Out Min</th>
+                <th>Out Min</th>
+                <th>In Min</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let row of overrides.controls; let i = index" [formGroupName]="i">
+                <tr>
+                  <td>
+                    <mat-form-field appearance="outline" class="compact">
+                      <input matInput formControlName="iata" maxlength="3">
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" class="compact">
+                      <input matInput formControlName="icao" maxlength="4">
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" class="name-field">
+                      <input matInput formControlName="name">
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" class="number-field">
+                      <input matInput type="number" formControlName="overlapMinutes" min="0">
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" class="number-field">
+                      <input matInput type="number" formControlName="inOutMinutes" min="0">
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" class="number-field">
+                      <input matInput type="number" formControlName="outMinutes" min="0">
+                    </mat-form-field>
+                  </td>
+                  <td>
+                    <mat-form-field appearance="outline" class="number-field">
+                      <input matInput type="number" formControlName="inMinutes" min="0">
+                    </mat-form-field>
+                  </td>
+                  <td class="actions">
+                    <button mat-icon-button color="warn" type="button" (click)="removeOverride(i)" [disabled]="overrides.length === 1">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+                <tr class="flags-row">
+                  <td colspan="8" class="flags">
+                    <strong>Flags:</strong>
+                    <mat-checkbox formControlName="overlapDayFlag">Overlap Day</mat-checkbox>
+                    <mat-checkbox formControlName="inOutDayFlag">In-Out Day</mat-checkbox>
+                    <mat-checkbox formControlName="outDayFlag">Out Day</mat-checkbox>
+                    <mat-checkbox formControlName="inDayFlag">In Day</mat-checkbox>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="action-buttons">
+          <button mat-raised-button color="primary" type="submit" [disabled]="loading || saving">
+            <mat-icon>save</mat-icon>
+            Save Configuration
+          </button>
+          <button mat-stroked-button type="button" (click)="onReset()" [disabled]="loading || saving">
+            <mat-icon>undo</mat-icon>
+            Reset
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

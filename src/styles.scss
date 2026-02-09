@@ -1,0 +1,204 @@
+// ============================================
+// RAMPVIEW EVENT VIEWER - MAIN STYLES
+// ============================================
+
+// 1. Abstracts (variables, mixins, functions) - no CSS output - MUST BE FIRST
+@use 'styles/abstracts' as *;
+
+// 2. Theme System (CSS custom properties for theming)
+@use 'styles/theme';
+
+// 3. Base styles (animations, resets, typography)
+@use 'styles/base';
+
+// 4. Layout (containers, grids)
+@use 'styles/layout';
+
+// 5. Components (cards, tables, forms)
+@use 'styles/components';
+
+// 6. Utilities (spacing, display, flex)
+@use 'styles/utilities';
+
+// ============================================
+// GLOBAL RESETS
+// ============================================
+
+* {
+  box-sizing: border-box;
+}
+
+html, body { 
+  height: 100%; 
+  margin: 0;
+  padding: 0;
+}
+
+body { 
+  font-family: $font-family-base;
+  background-color: $color-background-secondary;
+  color: $color-text-primary;
+  font-size: $font-size-base;
+  line-height: $line-height-normal;
+}
+
+// ============================================
+// CUSTOM SCROLLBAR
+// ============================================
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: $border-radius-sm;
+
+  &:hover {
+    background: darken(#888, 15%);
+  }
+}
+
+// ============================================
+// CSS CUSTOM PROPERTIES (for runtime theming)
+// ============================================
+
+:root {
+  --primary-color: #{$color-primary};
+  --secondary-color: #{$color-secondary};
+  --accent-color: #{$color-accent};
+  --success-color: #{$color-success};
+  --error-color: #{$color-error};
+  --warning-color: #{$color-warning};
+  --info-color: #{$color-info};
+}
+
+// ============================================
+// ADDITIONAL UTILITY CLASSES
+// ============================================
+
+.text-center {
+  text-align: center;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.fade-in {
+  @include fade-in;
+}
+
+.slide-in-up {
+  @include slide-in-up;
+}
+
+// ============================================
+// CUSTOM SNACKBAR POSITIONING
+// ============================================
+
+.custom-snackbar {
+  margin-top: 140px !important;
+}
+
+::ng-deep {
+  .custom-snackbar.mat-mdc-snack-bar-container {
+    margin-top: 140px !important;
+    top: 0 !important;
+  }
+}
+
+// ============================================
+// NOTIFICATION SNACKBAR STYLES
+// ============================================
+
+::ng-deep {
+  .success-snackbar {
+    .mdc-snackbar__surface {
+      background-color: $color-success !important;
+      color: white !important;
+    }
+    
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
+    
+    .mat-mdc-button {
+      color: white !important;
+    }
+  }
+
+  .error-snackbar {
+    .mdc-snackbar__surface {
+      background-color: $color-error !important;
+      color: white !important;
+    }
+    
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
+    
+    .mat-mdc-button {
+      color: white !important;
+    }
+  }
+
+  .warning-snackbar {
+    .mdc-snackbar__surface {
+      background-color: $color-warning !important;
+      color: white !important;
+    }
+    
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
+    
+    .mat-mdc-button {
+      color: white !important;
+    }
+  }
+
+  .info-snackbar {
+    .mdc-snackbar__surface {
+      background-color: $color-info !important;
+      color: white !important;
+    }
+    
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
+    
+    .mat-mdc-button {
+      color: white !important;
+    }
+  }
+}
+
+// ============================================
+// MATERIAL TABLE HEADER STYLES
+// ============================================
+
+::ng-deep {
+  // Target Material table headers using attribute selector
+  th[mat-header-cell],
+  .mat-mdc-header-cell {
+    background-color: $color-primary !important;
+    color: white !important;
+    font-weight: $font-weight-semibold !important;
+    padding: $spacing-3 $spacing-md !important;
+  }
+
+  // Force light mode for table headers regardless of system preference
+  @media (prefers-color-scheme: dark) {
+    th[mat-header-cell],
+    .mat-mdc-header-cell {
+      background-color: $color-primary !important;
+      color: white !important;
+    }
+  }
+}

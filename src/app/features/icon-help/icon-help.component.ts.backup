@@ -1,0 +1,191 @@
+import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatTableDataSource } from '@angular/material/table';
+import { IconHelpService } from '../../core/services/icon-help.service';
+import { 
+  IconHelpItem, 
+  IconCategory, 
+  IconHelpFilter 
+} from '../../core/models/icon-help.models';
+
+@Component({
+  selector: 'app-icon-help',
+  templateUrl: './icon-help.component.html',
+  styleUrls: ['./icon-help.component.scss']
+})
+export class IconHelpComponent implements OnInit, AfterViewInit {
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+
+  displayedColumns: string[] = ['icon', 'type', 'description', 'tip'];
+  dataSource = new MatTableDataSource<IconHelpItem>([]);
+  
+  // Categories
+  categories = IconCategory;
+  selectedCategory: IconCategory | undefined = undefined;
+  selectedTabIndex = 0;
+  categoryTabs = [
+    { label: 'All', value: undefined },
+    { label: 'Alerts', value: IconCategory.ALERTS },
+    { label: 'Activities', value: IconCategory.ACTIVITIES },
+    { label: 'Exceptions', value: IconCategory.EXCEPTIONS }
+  ];
+
+  // Pagination
+  totalCount = 0;
+  pageSize = 10;
+  pageIndex = 0;
+  pageSizeOptions = [5, 10, 25, 50];
+
+  // Search and Filter
+  searchTerm = '';
+  loading = false;
+
+  constructor(private iconHelpService: IconHelpService) {}
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.paginator) {
+      this.dataSource.paginator = this.paginator;
+    }
+  }
+
+  /**
+   * Load icon help data from service
+   */
+  loadData(): void {
+    this.loading = true;
+
+    const filter: IconHelpFilter = {
+      category: this.selectedCategory,
+      searchTerm: this.searchTerm || undefined,
+      page: this.pageIndex + 1,
+      pageSize: this.pageSize
+    };
+
+    this.iconHelpService.getIconHelp(filter).subscribe({
+      next: (response) => {
+        this.dataSource.data = response.items;
+        this.totalCount = response.totalCount;
+        this.loading = false;
+      },
+      error: (error) => {
+        console.error('Error loading icon help:', error);
+        this.loading = false;
+      }
+    });
+  }
+
+  /**
+   * Handle category tab change
+   */
+  onCategoryChange(category: IconCategory | undefined): void {
+    this.selectedCategory = category;
+    this.pageIndex = 0; // Reset to first page
+    this.selectedTabIndex = this.categoryTabs.findIndex(tab => tab.value === category);
+    if (this.paginator) {
+      this.paginator.firstPage();
+    }
+    this.loadData();
+  }
+
+  /**
+   * Handle page change event
+   */
+  onPageChange(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.loadData();
+  }
+
+  /**
+   * Handle search input
+   */
+  onSearch(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchTerm = input.value;
+    this.pageIndex = 0; // Reset to first page
+    if (this.paginator) {
+      this.paginator.firstPage();
+    }
+    this.loadData();
+  }
+
+  /**
+   * Clear search
+   */
+  clearSearch(): void {
+    this.searchTerm = '';
+    this.pageIndex = 0;
+    if (this.paginator) {
+      this.paginator.firstPage();
+    }
+    this.loadData();
+  }
+
+  /**
+   * Get active category count for badge display
+   */
+  getCategoryCount(): string {
+    if (!this.selectedCategory) {
+      return `${this.totalCount} Total Items`;
+    }
+    return `${this.totalCount} ${this.selectedCategory}`;
+  }
+
+  /**
+   * Export data in specified format
+   */
+  exportData(format: string = 'csv'): void {
+    const data = this.dataSource.data.map(item => ({
+      type: item.type,
+      description: item.description,
+      tip: item.tip,
+      category: item.category
+    }));
+    
+    let blob: Blob;
+    let fileExtension: string;
+
+    switch (format) {
+      case 'excel':
+        // For now, use CSV format for Excel (can be enhanced with a library like xlsx)
+        const csvContent = [
+          ['Type', 'Description', 'Tip', 'Category'],
+          ...data.map(row => [row.type, row.description, row.tip, row.category])
+        ].map(row => row.join(',')).join('\n');
+        blob = new Blob([csvContent], { type: 'application/vnd.ms-excel' });
+        fileExtension = 'csv';
+        break;
+      
+      case 'pdf':
+        // For now, use CSV format for PDF (can be enhanced with a library like jspdf)
+        const pdfContent = [
+          ['Type', 'Description', 'Tip', 'Category'],
+          ...data.map(row => [row.type, row.description, row.tip, row.category])
+        ].map(row => row.join(',')).join('\n');
+        blob = new Blob([pdfContent], { type: 'text/plain' });
+        fileExtension = 'txt';
+        break;
+      
+      case 'csv':
+      default:
+        const csv = [
+          ['Type', 'Description', 'Tip', 'Category'],
+          ...data.map(row => [row.type, row.description, row.tip, row.category])
+        ].map(row => row.join(',')).join('\n');
+        blob = new Blob([csv], { type: 'text/csv' });
+        fileExtension = 'csv';
+        break;
+    }
+    
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `icon-help-${new Date().toISOString().split('T')[0]}.${fileExtension}`;
+    link.click();
+    window.URL.revokeObjectURL(url);
+  }
+}

@@ -1,0 +1,64 @@
+@use '../../../../styles/abstracts/variables' as *;
+
+.filter-bar {
+  background-color: $color-background-tertiary;
+  border: $border-width-thin solid $color-border-light;
+  border-radius: $border-radius-md;
+  padding: $spacing-4;
+  margin-bottom: $spacing-4;
+}
+
+.filter-form {
+  display: flex;
+  gap: $spacing-4;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.filter-fields {
+  display: flex;
+  gap: $spacing-3;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+
+.filter-field {
+  min-width: 200px;
+  flex: 1;
+  max-width: 300px;
+}
+
+.filter-checkbox {
+  padding: $spacing-2;
+}
+
+.filter-actions {
+  display: flex;
+  gap: $spacing-2;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+// Responsive
+@media (max-width: $breakpoint-md) {
+  .filter-form {
+    flex-direction: column;
+  }
+  
+  .filter-fields {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .filter-field {
+    max-width: none;
+  }
+  
+  .filter-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

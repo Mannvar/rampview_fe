@@ -1,0 +1,5 @@
+<mat-error *ngIf="control?.invalid && (control?.dirty || control?.touched)">
+  <span *ngFor="let error of getErrors()" class="error-message">
+    {{ error }}
+  </span>
+</mat-error>

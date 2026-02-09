@@ -1,0 +1,33 @@
+// FedEx-Inspired Design System Variables
+
+// Primary colors (FedEx Purple & Orange)
+$primary-color: #4D148C;    // FedEx Purple
+$accent-color: #FF6600;     // FedEx Orange
+$warn-color: #E6002E;       // Error red
+
+// Text colors
+$text-primary: #1A1A1A;     // Near black
+$text-secondary: #666666;   // Medium gray
+$text-hint: #999999;        // Light gray
+
+// Background colors
+$background-light: #F5F5F5;
+$background-white: #FFFFFF;
+$background-grey: #FAFAFA;
+
+// Border colors
+$border-color: #D4D4D4;
+$border-light: #E5E5E5;
+
+// Status colors (FedEx-aligned)
+$success-color: #00A650;    // FedEx Green
+$error-color: #E6002E;      // Red
+$warning-color: #FF6600;    // FedEx Orange
+$info-color: #0078D4;       // Professional blue
+
+// Spacing
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;

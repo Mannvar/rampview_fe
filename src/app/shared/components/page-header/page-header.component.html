@@ -1,0 +1,21 @@
+<div class="page-header">
+  <div class="title-block">
+    <button
+      *ngIf="showBack"
+      mat-icon-button
+      aria-label="Go back"
+      class="back-button"
+      (click)="back.emit()"
+    >
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="titles">
+      <h1 class="title">{{ title }}</h1>
+      <p *ngIf="subtitle" class="subtitle">{{ subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="actions">
+    <ng-content select="[page-header-actions]"></ng-content>
+  </div>
+</div>

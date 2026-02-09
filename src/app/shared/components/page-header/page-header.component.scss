@@ -1,0 +1,61 @@
+@use '../../../../styles/abstracts/variables' as *;
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-4 $spacing-5;
+  background-color: $color-background-primary;
+  border: $border-width-thin solid $color-border-light;
+  border-radius: $border-radius-md;
+  box-shadow: $shadow-sm;
+}
+
+.title-block {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.back-button {
+  color: $color-primary;
+}
+
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+}
+
+.title {
+  margin: 0;
+  font-size: $font-size-2xl;
+  line-height: $line-height-tight;
+  color: $color-text-primary;
+  font-weight: $font-weight-semibold;
+}
+
+.subtitle {
+  margin: 0;
+  color: $color-text-secondary;
+  font-size: $font-size-sm;
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+}
+
+@media (max-width: $breakpoint-sm) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

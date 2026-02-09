@@ -1,0 +1,258 @@
+@import '../../../styles/abstracts/variables';
+
+.message-access-control {
+  padding: 24px;
+
+  // PageHeader component spacing
+  app-page-header {
+    margin-bottom: 24px;
+  }
+
+  // Search criteria card
+  .search-criteria {
+    margin-bottom: 24px;
+
+    mat-card-header {
+      margin-bottom: 16px;
+    }
+
+    .form-row-horizontal {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+
+      .field-org,
+      .field-category {
+        flex: 1;
+        min-width: 300px;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding-top: 8px;
+
+        button {
+          mat-icon {
+            margin-right: 8px;
+          }
+        }
+      }
+
+      .org-code {
+        font-weight: 600;
+        color: var(--primary-color);
+      }
+    }
+  }
+
+  // Results section
+  .results-section {
+    // Summary, Export, and Pagination Row
+    .summary-pagination-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: #f5f7fa;
+      border: 1px solid #eeeeee;
+      border-radius: 8px;
+
+      .left-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+
+        app-selection-summary {
+          flex: 1;
+
+          ::ng-deep .selection-summary {
+            background: transparent;
+            border: none;
+            padding: 0;
+          }
+        }
+
+        .reset-button {
+          flex-shrink: 0;
+
+          mat-icon {
+            margin-right: 8px;
+          }
+        }
+      }
+
+      .right-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+
+        ::ng-deep .mat-mdc-paginator {
+          background: transparent;
+          border-radius: 8px;
+        }
+
+        .export-button {
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    // FilterBar component spacing
+    app-filter-bar {
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    // Table container
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 24px;
+
+      .results-table {
+        width: 100%;
+        background: white;
+
+        th {
+          background: #4D148C;
+          color: white;
+          font-weight: 600;
+          padding: 12px 16px;
+          font-size: 14px;
+        }
+
+        td {
+          padding: 12px 16px;
+          border-bottom: 1px solid #e0e0e0;
+          font-size: 14px;
+        }
+
+        .access-cell {
+          text-align: center;
+          width: 80px;
+
+          mat-icon {
+            &.has-access {
+              color: #4caf50;
+            }
+
+            &.no-access {
+              color: #f44336;
+            }
+          }
+        }
+
+        .actions-cell {
+          text-align: center;
+          width: 100px;
+        }
+
+        .data-row {
+          cursor: default;
+          transition: background-color 0.2s;
+
+          &:hover {
+            background-color: #f5f5f5;
+          }
+        }
+
+        .no-data {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 40px;
+          color: #666;
+
+          mat-icon {
+            font-size: 48px;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 12px;
+            color: #999;
+          }
+
+          p {
+            margin: 0;
+            font-size: 14px;
+          }
+        }
+      }
+    }
+
+    // Save/Cancel actions
+    .save-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 2px solid var(--divider-color);
+
+      button {
+        mat-icon {
+          margin-right: 8px;
+        }
+      }
+    }
+  }
+
+  // Loading overlay
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .message-access-control {
+    padding: 16px;
+
+    .search-criteria {
+      .form-row-horizontal {
+        flex-direction: column;
+
+        .field-org,
+        .field-category {
+          width: 100%;
+          min-width: unset;
+        }
+
+        .button-group {
+          width: 100%;
+          justify-content: stretch;
+
+          button {
+            flex: 1;
+          }
+        }
+      }
+    }
+
+    .results-section {
+      .save-actions {
+        flex-direction: column;
+
+        button {
+          width: 100%;
+        }
+      }
+    }
+  }
+}

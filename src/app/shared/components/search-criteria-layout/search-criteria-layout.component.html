@@ -1,0 +1,40 @@
+<mat-card class="criteria-card">
+  <mat-card-content [@slideToggle]="collapsed ? 'collapsed' : 'expanded'">
+    <div class="criteria-layout" [class.three-column]="hasDisplayOptions">
+      <!-- Left section: Search Criteria Form fields (projected content) -->
+      <div class="form-fields">
+        <ng-content></ng-content>
+      </div>
+
+      <!-- Middle section: Display Options (optional, projected via select) -->
+      <div class="display-options" *ngIf="hasDisplayOptions">
+        <ng-content select="[display-options]"></ng-content>
+      </div>
+
+      <!-- Right section: Action buttons stacked vertically -->
+      <div class="action-buttons">
+        <button 
+          mat-raised-button 
+          color="primary" 
+          type="submit"
+          [disabled]="submitDisabled || loading"
+          (click)="onSubmit()"
+          class="action-button">
+          <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+          <mat-icon *ngIf="!loading">{{ submitIcon }}</mat-icon>
+          <span *ngIf="!loading">{{ submitLabel }}</span>
+        </button>
+        
+        <button 
+          *ngIf="showResetButton"
+          mat-raised-button 
+          type="button" 
+          (click)="onReset()"
+          class="action-button">
+          <mat-icon>{{ resetIcon }}</mat-icon>
+          <span>{{ resetLabel }}</span>
+        </button>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

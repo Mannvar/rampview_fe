@@ -1,0 +1,17 @@
+<span 
+  [class]="hostClasses.join(' ')" 
+  class="app-badge"
+  role="status"
+  aria-live="polite">
+  <span class="badge-label">
+    <ng-content></ng-content>
+  </span>
+  <button
+    *ngIf="removable"
+    type="button"
+    class="badge-remove"
+    aria-label="Remove"
+    (click)="onRemove($event)">
+    <mat-icon>close</mat-icon>
+  </button>
+</span>

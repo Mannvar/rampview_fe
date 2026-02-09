@@ -1,0 +1,82 @@
+// ============================================
+// CARD COMPONENT STYLES
+// ============================================
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// Card base styles
+.mat-mdc-card {
+  @include card-base;
+  
+  &.criteria-card {
+    @include slide-in-up(500ms, 0ms);
+  }
+
+  &.results-card {
+    @include slide-in-up(600ms, 100ms);
+  }
+}
+
+// Card header
+.mat-mdc-card-header {
+  @include card-header;
+  
+  .header-bar {
+    @include flex-between;
+    gap: $spacing-md;
+
+    .header-info {
+      @include flex-column;
+      flex-shrink: 0;
+      
+      .mat-mdc-card-title {
+        margin: 0;
+      }
+
+      .mat-mdc-card-subtitle {
+        margin: $spacing-1 0 0 0;
+      }
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: $spacing-md;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 300px;
+
+      mat-paginator {
+        flex: 1;
+        max-width: 600px;
+      }
+
+      .export-menu-trigger {
+        flex-shrink: 0;
+        color: $color-primary-light;
+        
+        &:hover {
+          background-color: rgba($color-primary-light, 0.1);
+        }
+      }
+    }
+  }
+
+  @include respond-to('md') {
+    .header-bar {
+      flex-direction: column;
+      align-items: flex-start;
+
+      .header-controls {
+        width: 100%;
+        min-width: auto;
+      }
+    }
+  }
+}
+
+// Card content
+.mat-mdc-card-content {
+  @include card-content;
+}

@@ -1,0 +1,171 @@
+@use '../../../../../styles/abstracts/variables' as *;
+@import '../../event-viewer/flight-events-advanced/flight-events-advanced.component.scss';
+
+.criteria-card {
+  mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    mat-icon {
+      color: $color-primary;
+    }
+  }
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 8px;
+
+  .section-title {
+    h3 {
+      margin: 0;
+      font-weight: 600;
+    }
+    p {
+      margin: 2px 0 0;
+      color: #666;
+      font-size: 13px;
+    }
+  }
+}
+
+.table-wrapper {
+  overflow: visible;
+  border-radius: 4px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+
+    th, td {
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th {
+      background: $color-primary;
+      font-weight: 600;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    
+    // Column widths for even distribution
+    th:nth-child(1), tbody tr:not(.flags-row) td:nth-child(1) { width: 7%; } // IATA
+    th:nth-child(2), tbody tr:not(.flags-row) td:nth-child(2) { width: 8%; } // ICAO
+    th:nth-child(3), tbody tr:not(.flags-row) td:nth-child(3) { width: 25%; } // Name
+    th:nth-child(4), tbody tr:not(.flags-row) td:nth-child(4) { width: 13%; } // Overlap Min
+    th:nth-child(5), tbody tr:not(.flags-row) td:nth-child(5) { width: 13%; } // In-Out Min
+    th:nth-child(6), tbody tr:not(.flags-row) td:nth-child(6) { width: 11%; } // Out Min
+    th:nth-child(7), tbody tr:not(.flags-row) td:nth-child(7) { width: 11%; } // In Min
+    th:nth-child(8), tbody tr:not(.flags-row) td:nth-child(8) { width: 8%; } // Actions
+  }
+}
+
+// Specific styling for globals table
+.table-wrapper[formArrayName="globals"] {
+  table {
+    th, td {
+      padding: 4px 8px; // Reduced padding
+    }
+    
+    tbody td {
+      background-color: white !important; // Remove alternating background
+    }
+  }
+}
+
+// Specific styling for overrides table - alternating backgrounds for station groups
+.table-wrapper[formArrayName="overrides"] {
+  table {
+    // Alternating backgrounds for station groups (each station = 2 rows)
+    tbody tr:nth-child(4n+1),
+    tbody tr:nth-child(4n+2) {
+      td { background-color: white; }
+    }
+    
+    tbody tr:nth-child(4n+3),
+    tbody tr:nth-child(4n+4) {
+      td { background-color: #f5f5f5; }
+    }
+  }
+}
+
+.full-width { width: 100%; }
+.compact { width: 100%; }
+.number-field { width: 100%; }
+.name-field { width: 100%; }
+
+// Remove gap between IATA and ICAO columns
+tbody tr:not(.flags-row) td:nth-child(1),
+tbody tr:not(.flags-row) td:nth-child(2) {
+  padding-right: 4px;
+}
+
+tbody tr:not(.flags-row) td:nth-child(2) {
+  padding-left: 4px;
+}
+
+// Reduce gap between data row and flags row
+tbody tr:not(.flags-row) td {
+  padding-bottom: 4px;
+}
+
+.flags {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 4px 12px 8px;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  
+  strong {
+    margin-right: 4px;
+    padding-left: 8px;
+  }
+  
+  mat-checkbox {
+    flex-shrink: 0;
+  }
+}
+
+.flags-row {
+  td {
+    padding: 0 !important;
+    border-bottom: 3px solid #d0d0d0 !important;
+    border-top: none !important;
+  }
+  
+  // Override the table-layout fixed constraints for flags row
+  td[colspan] {
+    width: auto !important;
+    display: table-cell !important;
+  }
+}
+
+.actions {
+  text-align: center;
+  width: 60px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .compact, .number-field { width: 100%; }
+  .table-wrapper table th, .table-wrapper table td {
+    padding: 6px;
+  }
+}

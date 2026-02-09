@@ -1,0 +1,292 @@
+<div class="gtm-container">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <app-page-header
+    title="GTM - Search Criteria"
+    [showBack]="false">
+  </app-page-header>
+  
+  <mat-card>
+    <mat-card-content>
+      <!-- Searchable Dropdown Selector -->
+      <form [formGroup]="searchForm" (ngSubmit)="onSubmit()" class="search-form">
+        <app-search-criteria-layout
+          [loading]="loading"
+          [submitDisabled]="!selectedOptionControl.value"
+          submitLabel="Submit"
+          resetLabel="Reset"
+          submitIcon="check"
+          resetIcon="refresh"
+          (submitClicked)="onSubmit()"
+          (resetClicked)="onReset()"
+          (backClicked)="backClicked.emit()">
+          
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Select GTM Table</mat-label>
+            <input 
+              type="text"
+              matInput
+              [formControl]="selectedOptionControl"
+              [matAutocomplete]="auto"
+              placeholder="Search for a table...">
+            <div matSuffix class="suffix-icons">
+              <mat-icon>search</mat-icon>
+              <button mat-icon-button type="button" (click)="onReset()" *ngIf="selectedOptionControl.value" aria-label="Clear" tabindex="-1">
+                <mat-icon>clear</mat-icon>
+              </button>
+            </div>
+            <mat-autocomplete #auto="matAutocomplete">
+              <mat-option *ngFor="let option of filteredOptions | async" [value]="option">
+                {{ option }}
+              </mat-option>
+            </mat-autocomplete>
+          </mat-form-field>
+        </app-search-criteria-layout>
+      </form>
+
+      <!-- Data Table -->
+      <div class="table-container" *ngIf="showTable">
+        <mat-divider></mat-divider>
+        
+        <app-data-table-header
+          [title]="selectedOptionControl.value || 'GTM Table'"
+          subtitle="GTM Data"
+          [totalRecords]="totalRecords"
+          [pageSizeOptions]="[5, 10, 25, 50, 100]"
+          [defaultPageSize]="10"
+          [showExportButton]="true"
+          [exportFormats]="['csv', 'excel', 'json', 'xml', 'pdf']"
+          (exportData)="onExport($event)">
+        </app-data-table-header>
+        
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="dataSource" class="gtm-table">
+            
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let row" class="actions-cell">
+                <div class="action-buttons">
+                  <ng-container *ngIf="!row.isEditing">
+                    <button mat-icon-button color="primary" 
+                            (click)="editRow(row)"
+                            matTooltip="Edit">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button color="accent" 
+                            (click)="duplicateRow(row)"
+                            matTooltip="Duplicate">
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                    <button mat-icon-button color="warn" 
+                            (click)="deleteRow(row)"
+                            matTooltip="Delete">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </ng-container>
+                  <ng-container *ngIf="row.isEditing">
+                    <button mat-icon-button color="primary" 
+                            (click)="saveRow(row)"
+                            matTooltip="Save">
+                      <mat-icon>save</mat-icon>
+                    </button>
+                    <button mat-icon-button 
+                            (click)="cancelEdit(row)"
+                            matTooltip="Cancel">
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                  </ng-container>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Table Column -->
+            <ng-container matColumnDef="table">
+              <th mat-header-cell *matHeaderCellDef>Table</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.table }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('table'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Default Column Order -->
+            <ng-container matColumnDef="defaultColumnOrder">
+              <th mat-header-cell *matHeaderCellDef>Default Column Order</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.defaultColumnOrder }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('defaultColumnOrder'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Validation Class -->
+            <ng-container matColumnDef="validationClass">
+              <th mat-header-cell *matHeaderCellDef>Validation Class</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.validationClass }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('validationClass'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Exclude Filter -->
+            <ng-container matColumnDef="excludeFilter">
+              <th mat-header-cell *matHeaderCellDef>Exclude Filter?</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">
+                  <mat-icon [color]="row.excludeFilter ? 'warn' : 'primary'">
+                    {{ row.excludeFilter ? 'check_box' : 'check_box_outline_blank' }}
+                  </mat-icon>
+                </ng-container>
+                <mat-checkbox *ngIf="row.isEditing" [formControl]="$any(getEditForm(row)?.get('excludeFilter'))">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Default Filter -->
+            <ng-container matColumnDef="defaultFilter">
+              <th mat-header-cell *matHeaderCellDef>Default Filter</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.defaultFilter }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('defaultFilter'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Comply with Filter -->
+            <ng-container matColumnDef="complyWithFilter">
+              <th mat-header-cell *matHeaderCellDef>Comply with Filter?</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">
+                  <mat-icon [color]="row.complyWithFilter ? 'primary' : 'warn'">
+                    {{ row.complyWithFilter ? 'check_box' : 'check_box_outline_blank' }}
+                  </mat-icon>
+                </ng-container>
+                <mat-checkbox *ngIf="row.isEditing" [formControl]="$any(getEditForm(row)?.get('complyWithFilter'))">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Exclude Sort -->
+            <ng-container matColumnDef="excludeSort">
+              <th mat-header-cell *matHeaderCellDef>Exclude Sort?</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">
+                  <mat-icon [color]="row.excludeSort ? 'warn' : 'primary'">
+                    {{ row.excludeSort ? 'check_box' : 'check_box_outline_blank' }}
+                  </mat-icon>
+                </ng-container>
+                <mat-checkbox *ngIf="row.isEditing" [formControl]="$any(getEditForm(row)?.get('excludeSort'))">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Exclude Columns Button -->
+            <ng-container matColumnDef="excludeColumnsButton">
+              <th mat-header-cell *matHeaderCellDef>Exclude Columns Button?</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">
+                  <mat-icon [color]="row.excludeColumnsButton ? 'warn' : 'primary'">
+                    {{ row.excludeColumnsButton ? 'check_box' : 'check_box_outline_blank' }}
+                  </mat-icon>
+                </ng-container>
+                <mat-checkbox *ngIf="row.isEditing" [formControl]="$any(getEditForm(row)?.get('excludeColumnsButton'))">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Exclude Copy Button -->
+            <ng-container matColumnDef="excludeCopyButton">
+              <th mat-header-cell *matHeaderCellDef>Exclude Copy Button?</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">
+                  <mat-icon [color]="row.excludeCopyButton ? 'warn' : 'primary'">
+                    {{ row.excludeCopyButton ? 'check_box' : 'check_box_outline_blank' }}
+                  </mat-icon>
+                </ng-container>
+                <mat-checkbox *ngIf="row.isEditing" [formControl]="$any(getEditForm(row)?.get('excludeCopyButton'))">
+                </mat-checkbox>
+              </td>
+            </ng-container>
+
+            <!-- Last User -->
+            <ng-container matColumnDef="lastUser">
+              <th mat-header-cell *matHeaderCellDef>Last User</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.lastUser }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('lastUser'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Last Modified -->
+            <ng-container matColumnDef="lastModified">
+              <th mat-header-cell *matHeaderCellDef>Last Modified</th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.lastModified | date:'short' }}
+              </td>
+            </ng-container>
+
+            <!-- Last Action -->
+            <ng-container matColumnDef="lastAction">
+              <th mat-header-cell *matHeaderCellDef>Last Action</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.lastAction }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('lastAction'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Version Number -->
+            <ng-container matColumnDef="versionNumber">
+              <th mat-header-cell *matHeaderCellDef>Version Number</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.versionNumber }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput type="number" [formControl]="$any(getEditForm(row)?.get('versionNumber'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <!-- Function -->
+            <ng-container matColumnDef="function">
+              <th mat-header-cell *matHeaderCellDef>Function</th>
+              <td mat-cell *matCellDef="let row">
+                <ng-container *ngIf="!row.isEditing">{{ row.function }}</ng-container>
+                <mat-form-field *ngIf="row.isEditing" appearance="outline" class="inline-field">
+                  <input matInput [formControl]="$any(getEditForm(row)?.get('function'))">
+                </mat-form-field>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" 
+                [class.editing-row]="row.isEditing"
+                [class.new-row]="row.isNew"></tr>
+          </table>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

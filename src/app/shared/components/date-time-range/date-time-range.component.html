@@ -1,0 +1,31 @@
+<div class="date-time-group" [formGroup]="formGroup">
+  <div class="date-time-pair">
+    <mat-form-field appearance="outline" class="date-field">
+      <mat-label>From Date</mat-label>
+      <input matInput [matDatepicker]="fromDatePicker" [formControlName]="fromDateControl" [required]="required">
+      <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+      <mat-datepicker #fromDatePicker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="time-field">
+      <mat-label>From Time</mat-label>
+      <input matInput type="time" [formControlName]="fromTimeControl" [required]="required">
+      <mat-icon matPrefix>schedule</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <div class="date-time-pair">
+    <mat-form-field appearance="outline" class="date-field">
+      <mat-label>To Date</mat-label>
+      <input matInput [matDatepicker]="toDatePicker" [formControlName]="toDateControl" [required]="required">
+      <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+      <mat-datepicker #toDatePicker></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="time-field">
+      <mat-label>To Time</mat-label>
+      <input matInput type="time" [formControlName]="toTimeControl" [required]="required">
+      <mat-icon matPrefix>schedule</mat-icon>
+    </mat-form-field>
+  </div>
+</div>

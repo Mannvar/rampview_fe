@@ -1,0 +1,60 @@
+<div class="display-options-container" [formGroup]="formGroup">
+  <!-- Top Row: Display Preferences -->
+  <div class="display-preferences">
+    <!-- Station Designation -->
+    <mat-form-field appearance="outline" *ngIf="showStationDesignation">
+      <mat-label>Station Designation</mat-label>
+      <mat-select formControlName="stationDesignation">
+        <mat-option value="ICAO">ICAO</mat-option>
+        <mat-option value="IATA">IATA</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>flight_takeoff</mat-icon>
+    </mat-form-field>
+
+    <!-- Aircraft Designation -->
+    <mat-form-field appearance="outline" *ngIf="showAircraftDesignation">
+      <mat-label>Aircraft Designation</mat-label>
+      <mat-select formControlName="aircraftDesignation">
+        <mat-option value="registration">Registration</mat-option>
+        <mat-option value="tailNumber">Tail Number</mat-option>
+      </mat-select>
+      <mat-icon matPrefix>airplanemode_active</mat-icon>
+    </mat-form-field>
+
+    <!-- Message/Alert Limit -->
+    <mat-form-field appearance="outline" floatLabel='always' *ngIf="showLimit">
+      <mat-label>{{ limitLabel }}</mat-label>
+      <input matInput type="number" formControlName="messageLimit" min="1" placeholder="e.g., 1000">
+      <mat-icon matPrefix>list_alt</mat-icon>
+      <!-- <mat-hint>Leave empty for no limit</mat-hint> -->
+    </mat-form-field>
+  </div>
+
+  <!-- Optional Columns Section -->
+  <div class="optional-columns-section">
+    <div class="optional-columns-header">
+      <h4>Optional Columns</h4>
+      <div class="column-actions">
+        <button mat-icon-button type="button" (click)="toggleCollapsed()" [title]="collapsed ? 'Expand' : 'Collapse'">
+          <mat-icon>{{ collapsed ? 'expand_more' : 'expand_less' }}</mat-icon>
+        </button>
+        <button mat-button type="button" (click)="onSelectAll()">
+          <mat-icon>check_box</mat-icon> Select All
+        </button>
+        <button mat-button type="button" (click)="onDeselectAll()">
+          <mat-icon>check_box_outline_blank</mat-icon> Deselect All
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable 2-Column Grid -->
+    <div class="optional-columns-grid" [class.collapsed]="collapsed">
+      <mat-checkbox 
+        *ngFor="let column of optionalColumns" 
+        [checked]="column.checked"
+        (change)="onColumnToggle(column)">
+        {{column.label}}
+      </mat-checkbox>
+    </div>
+  </div>
+</div>

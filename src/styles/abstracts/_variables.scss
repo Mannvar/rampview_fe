@@ -1,0 +1,150 @@
+// ============================================
+// RAMPVIEW EVENT VIEWER - DESIGN TOKENS
+// FedEx-Inspired Design System
+// ============================================
+
+// ============================================
+// COLOR PALETTE (FedEx Brand Colors)
+// ============================================
+
+// Primary Colors (FedEx Purple)
+$color-primary: #4D148C;        // FedEx Purple
+$color-primary-light: #6B1FB8;  // Lighter purple
+$color-primary-dark: #36006F;   // Darker purple
+
+// Secondary Colors (FedEx Orange)
+$color-secondary: #FF6600;      // FedEx Orange
+$color-accent: #FF6600;         // FedEx Orange
+
+// Semantic Colors (FedEx-aligned)
+$color-success: #00A650;    // FedEx Green (Ground service)
+$color-error: #E6002E;      // Red for errors
+$color-warning: #FF6600;    // FedEx Orange
+$color-info: #0078D4;       // Professional blue
+
+// Neutral Colors (FedEx Clean & Professional)
+$color-text-primary: #1A1A1A;      // Near black
+$color-text-secondary: #666666;    // Medium gray
+$color-text-hint: #999999;         // Light gray
+$color-text-disabled: #CCCCCC;     // Very light gray
+
+$color-background-primary: #FFFFFF;    // Pure white
+$color-background-secondary: #F5F5F5;  // Light gray background
+$color-background-tertiary: #FAFAFA;   // Off-white
+
+$color-border-light: #E5E5E5;      // Light border
+$color-border-medium: #D4D4D4;     // Medium border
+$color-border-dark: #999999;       // Dark border
+
+// ============================================
+// SPACING SCALE (8px base)
+// ============================================
+
+$spacing-0: 0;
+$spacing-1: 4px;   // 0.5 * base
+$spacing-2: 8px;   // 1 * base
+$spacing-3: 12px;  // 1.5 * base
+$spacing-4: 16px;  // 2 * base
+$spacing-5: 24px;  // 3 * base
+$spacing-6: 32px;  // 4 * base
+$spacing-7: 48px;  // 6 * base
+$spacing-8: 64px;  // 8 * base
+
+// Semantic spacing
+$spacing-xs: $spacing-2;  // 8px
+$spacing-sm: $spacing-3;  // 12px
+$spacing-md: $spacing-4;  // 16px
+$spacing-lg: $spacing-5;  // 24px
+$spacing-xl: $spacing-6;  // 32px
+$spacing-xxl: $spacing-7; // 48px
+
+// ============================================
+// TYPOGRAPHY SCALE (FedEx Professional)
+// ============================================
+
+// FedEx uses a clean, professional sans-serif font stack
+$font-family-base: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+$font-family-monospace: 'Consolas, "Courier New", monospace';
+
+// Font sizes
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-base: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 20px;
+$font-size-2xl: 24px;
+$font-size-3xl: 30px;
+$font-size-4xl: 36px;
+
+// Font weights
+$font-weight-light: 300;
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Line heights
+$line-height-tight: 1.2;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.75;
+
+// ============================================
+// SHADOWS (Subtle & Professional)
+// ============================================
+
+// FedEx design uses subtle, professional shadows
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+$shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.1);
+$shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.12);
+
+// ============================================
+// BORDERS (Clean & Minimal)
+// ============================================
+
+// FedEx uses minimal, clean border radii
+$border-radius-sm: 2px;
+$border-radius-md: 4px;
+$border-radius-lg: 6px;
+$border-radius-xl: 8px;
+$border-radius-full: 9999px;
+
+$border-width-thin: 1px;
+$border-width-medium: 2px;
+$border-width-thick: 3px;
+
+// ============================================
+// TRANSITIONS (Smooth & Professional)
+// ============================================
+
+$transition-fast: 200ms;
+$transition-base: 300ms;
+$transition-slow: 400ms;
+
+// Professional easing curves
+$easing-default: cubic-bezier(0.25, 0.1, 0.25, 1);
+$easing-in: cubic-bezier(0.42, 0, 1, 1);
+$easing-out: cubic-bezier(0, 0, 0.58, 1);
+$easing-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+
+// ============================================
+// BREAKPOINTS
+// ============================================
+
+$breakpoint-xs: 480px;
+$breakpoint-sm: 768px;
+$breakpoint-md: 1024px;
+$breakpoint-lg: 1280px;
+$breakpoint-xl: 1536px;
+
+// ============================================
+// Z-INDEX SCALE
+// ============================================
+
+$z-index-dropdown: 1000;
+$z-index-sticky: 1020;
+$z-index-fixed: 1030;
+$z-index-modal-backdrop: 1040;
+$z-index-modal: 1050;
+$z-index-popover: 1060;
+$z-index-tooltip: 1070;

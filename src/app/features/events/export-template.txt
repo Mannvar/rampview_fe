@@ -1,0 +1,121 @@
+
+  exportData(format: string): void {
+    const dataArray = this.events || this.delays || [];
+    if (dataArray.length === 0) {
+      this.snackBar.open('No data to export', 'Close', { duration: 3000 });
+      return;
+    }
+
+    const timestamp = new Date().getTime();
+    const filename = `report_${timestamp}`;
+
+    switch (format) {
+      case 'csv':
+        this.exportToCSV(filename, dataArray);
+        break;
+      case 'excel':
+        this.exportToExcel(filename, dataArray);
+        break;
+      case 'json':
+        this.exportToJSON(filename, dataArray);
+        break;
+      case 'xml':
+        this.exportToXML(filename, dataArray);
+        break;
+      case 'pdf':
+        this.exportToPDF(filename, dataArray);
+        break;
+    }
+  }
+
+  private exportToCSV(filename: string, data: any[]): void {
+    const headers = this.displayedColumns.join(',');
+    const rows = data.map(item => 
+      this.displayedColumns.map(col => {
+        const value = (item as any)[col] || '';
+        return `"${String(value).replace(/"/g, '""')}"`;
+      }).join(',')
+    );
+    const csv = [headers, ...rows].join('\n');
+    this.downloadFile(csv, `${filename}.csv`, 'text/csv');
+    this.snackBar.open('Exported to CSV successfully', 'Close', { duration: 3000 });
+  }
+
+  private exportToExcel(filename: string, data: any[]): void {
+    this.exportToCSV(filename, data);
+    this.snackBar.open('Exported to Excel format (CSV)', 'Close', { duration: 3000 });
+  }
+
+  private exportToJSON(filename: string, data: any[]): void {
+    const json = JSON.stringify(data, null, 2);
+    this.downloadFile(json, `${filename}.json`, 'application/json');
+    this.snackBar.open('Exported to JSON successfully', 'Close', { duration: 3000 });
+  }
+
+  private exportToXML(filename: string, data: any[]): void {
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<records>\n';
+    data.forEach(item => {
+      xml += '  <record>\n';
+      this.displayedColumns.forEach(col => {
+        const value = (item as any)[col] || '';
+        xml += `    <${col}>${this.escapeXML(String(value))}</${col}>\n`;
+      });
+      xml += '  </record>\n';
+    });
+    xml += '</records>';
+    this.downloadFile(xml, `${filename}.xml`, 'application/xml');
+    this.snackBar.open('Exported to XML successfully', 'Close', { duration: 3000 });
+  }
+
+  private exportToPDF(filename: string, data: any[]): void {
+    const printWindow = window.open('', '', 'width=800,height=600');
+    if (!printWindow) return;
+    
+    let html = '<html><head><title>Report</title>';
+    html += '<style>table{border-collapse:collapse;width:100%;}th,td{border:1px solid #ddd;padding:8px;text-align:left;}th{background:#667eea;color:white;}</style>';
+    html += '</head><body><h2>Report </h2><table><thead><tr>';
+    
+    this.displayedColumns.forEach(col => {
+      html += `<th>${col}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+    
+    data.forEach(item => {
+      html += '<tr>';
+      this.displayedColumns.forEach(col => {
+        html += `<td>${(item as any)[col] || ''}</td>`;
+      });
+      html += '</tr>';
+    });
+    
+    html += '</tbody></table></body></html>';
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.print();
+    this.snackBar.open('Opening print dialog for PDF export', 'Close', { duration: 3000 });
+  }
+
+  private escapeXML(str: string): string {
+    return str.replace(/[<>&'"]/g, (c) => {
+      switch (c) {
+        case '<': return '&lt;';
+        case '>': return '&gt;';
+        case '&': return '&amp;';
+        case "'": return '&apos;';
+        case '"': return '&quot;';
+        default: return c;
+      }
+    });
+  }
+
+  private downloadFile(content: string, filename: string, mimeType: string): void {
+    const blob = new Blob([content], { type: mimeType });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(url);
+  }

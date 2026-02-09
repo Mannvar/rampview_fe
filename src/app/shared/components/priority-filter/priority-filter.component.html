@@ -1,0 +1,26 @@
+<mat-form-field appearance="outline" class="priority-filter">
+  <mat-label>{{ label }}</mat-label>
+  
+  <mat-select 
+    [value]="selectedValues" 
+    (selectionChange)="onSelectionChange($event.value)"
+    multiple
+    [required]="required">
+    
+    <mat-select-trigger>
+      <span *ngIf="selectedCount > 0">
+        {{ selectedCount }} selected
+      </span>
+      <span *ngIf="selectedCount === 0">
+        Select priorities
+      </span>
+    </mat-select-trigger>
+    
+    <mat-option *ngFor="let priority of priorities" [value]="priority.value">
+      {{ priority.label }}
+    </mat-option>
+  </mat-select>
+  
+  <mat-icon matPrefix>filter_list</mat-icon>
+  <mat-hint *ngIf="!required">Optional - leave empty to include all</mat-hint>
+</mat-form-field>

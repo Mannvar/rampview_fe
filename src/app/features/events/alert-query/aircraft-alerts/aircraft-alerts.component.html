@@ -1,0 +1,271 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
+    <app-search-criteria-layout 
+      [title]="'Aircraft Alerts - Search Criteria'"
+      [loading]="loading"
+      [submitDisabled]="searchForm.invalid"
+      [hasDisplayOptions]="true"
+      [collapsed]="searchCriteriaCollapsed"
+      (collapsedChange)="searchCriteriaCollapsed = $event"
+      submitLabel="Search"
+      resetLabel="Reset"
+      submitIcon="search"
+      resetIcon="refresh"
+      (submitClicked)="onSubmit()"
+      (resetClicked)="onReset()">
+      
+      <!-- Search Criteria Fields (Left Section) -->
+      <div class="search-criteria">
+        <!-- Line 1: Aircraft/Registration, Organization, Date-Time Range -->
+        <div class="search-row-line1">
+          <!-- Aircraft Number/Registration (Required) -->
+          <mat-form-field appearance="outline" floatLabel="always" class="aircraft-field">
+            <mat-label>Aircraft# or Registration</mat-label>
+            <input matInput formControlName="aircraftIdentifier" required 
+                   placeholder="e.g., N401FE or 401">
+            <mat-icon matPrefix>airplanemode_active</mat-icon>
+            <mat-error *ngIf="searchForm.get('aircraftIdentifier')?.hasError('required')">
+              Aircraft identifier is required
+            </mat-error>
+            <!-- <mat-hint>Enter aircraft registration (e.g., N401FE) or tail number (e.g., 401)</mat-hint> -->
+          </mat-form-field>
+
+          <!-- Organization  -->
+          <mat-form-field appearance="outline" floatLabel="always" class="org-field">
+            <mat-label>Organization</mat-label>
+            <mat-select formControlName="organization">
+              <mat-option *ngFor="let org of organizations$ | async" [value]="org.value">
+                {{org.label}}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>business</mat-icon>
+            <!-- <mat-hint>Filter by organization</mat-hint> -->
+          </mat-form-field>
+
+          <!-- Date/Time Range -->
+          <app-date-time-range [formGroup]="searchForm"></app-date-time-range>
+        </div>
+
+        <!-- <mat-divider style="margin: 16px 0;"></mat-divider> -->
+
+        <!-- Line 2: Alert Type and Priority -->
+        <div class="search-row-line2">
+          <!-- Alert Types (Multi-select with search) - Optional -->
+          <mat-form-field appearance="outline" class="alert-types-field">
+            <mat-label>Alert Types</mat-label>
+            <mat-select formControlName="alertTypes" multiple panelClass="alert-types-panel">
+              <mat-select-trigger>
+                <span *ngIf="searchForm.value.alertTypes?.length > 0">
+                  {{searchForm.value.alertTypes.length}} alert type(s) selected
+                </span>
+                <span *ngIf="!searchForm.value.alertTypes || searchForm.value.alertTypes.length === 0">
+                  All alert types
+                </span>
+              </mat-select-trigger>
+              
+              <!-- Search option - not selectable -->
+              <mat-option class="search-option" (click)="$event.stopPropagation()" [disabled]="true">
+                <input class="search-input" 
+                       [value]="alertTypeSearchText"
+                       (input)="alertTypeSearchText = $any($event.target).value"
+                       placeholder="Type to search..." 
+                       (click)="$event.stopPropagation()"
+                       (keydown)="$event.stopPropagation()">
+                <mat-icon class="search-icon">search</mat-icon>
+                <button mat-icon-button class="clear-button" 
+                        *ngIf="alertTypeSearchText" 
+                        (click)="alertTypeSearchText = ''; $event.stopPropagation()" 
+                        type="button"
+                        tabindex="-1">
+                  <mat-icon>clear</mat-icon>
+                </button>
+              </mat-option>
+              
+              <mat-option *ngFor="let type of sortedAlertTypes$ | async" [value]="type.value">
+                {{type.label}}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>notification_important</mat-icon>
+            <!-- <mat-hint>Select one or more alert types or leave empty for all types ({{ (alertTypes$ | async)?.length || 0 }} options)</mat-hint> -->
+          </mat-form-field>
+
+          <!-- Priority Filters -->
+          <app-priority-filter
+            class="priority-field"
+            [priorities]="priorities"
+            [label]="'Priority'"
+            [required]="true"
+            (priorityToggled)="onPriorityToggle($event)">
+          </app-priority-filter>
+        </div>
+      </div>
+
+      <!-- Display Options (Middle Section) -->
+      <app-display-options 
+        display-options
+        [formGroup]="searchForm"
+        [optionalColumns]="optionalColumns"
+        [limitLabel]="'Alert Limit'"
+        [collapsed]="displayOptionsCollapsed"
+        (collapsedChange)="displayOptionsCollapsed = $event"
+        (columnToggled)="onColumnToggle($event)"
+        (selectAllClicked)="selectAllColumns()"
+        (deselectAllClicked)="deselectAllColumns()">
+      </app-display-options>
+
+    </app-search-criteria-layout>
+  </form>
+
+  <!-- Results Section -->
+  <mat-card class="results-card" *ngIf="resultsSubmitted">
+    <mat-card-header>
+      <div class="header-bar">
+        <div class="header-info">
+          <mat-card-title>Aircraft Alerts </mat-card-title>
+          <mat-card-subtitle>{{ dataSource.data.length }} alert(s) found</mat-card-subtitle>
+        </div>
+        
+        <div class="header-actions">
+          <mat-paginator 
+            [pageSizeOptions]="[10, 25, 50, 100]" 
+            [pageSize]="25"
+            showFirstLastButtons
+            aria-label="Select page">
+          </mat-paginator>
+          
+          <button mat-icon-button [matMenuTriggerFor]="exportMenu" *ngIf="dataSource.data.length > 0" class="export-button">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+      </div>
+      
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item (click)="exportData('csv')">
+          <mat-icon>description</mat-icon>
+          <span>Export as CSV</span>
+        </button>
+        <button mat-menu-item (click)="exportData('excel')">
+          <mat-icon>table_chart</mat-icon>
+          <span>Export as Excel</span>
+        </button>
+        <button mat-menu-item (click)="exportData('json')">
+          <mat-icon>code</mat-icon>
+          <span>Export as JSON</span>
+        </button>
+        <button mat-menu-item (click)="exportData('xml')">
+          <mat-icon>integration_instructions</mat-icon>
+          <span>Export as XML</span>
+        </button>
+      </mat-menu>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="table-container" [class.loading]="loading">
+        <table mat-table [dataSource]="dataSource" matSort class="results-table">
+          <!-- Base Columns -->
+          <ng-container matColumnDef="alertTimestamp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Alert Timestamp</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.alertTimestamp | date:'medium' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="alertType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Alert Type</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.alertType }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aircraftNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Aircraft Number</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.aircraftNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+            <td mat-cell *matCellDef="let alert">
+              <span [class.priority-critical]="alert.priority === 'Critical'"
+                    [class.priority-urgent]="alert.priority === 'Urgent'"
+                    [class.priority-normal]="alert.priority === 'Normal'">
+                {{ alert.priority }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Optional Columns -->
+          <ng-container matColumnDef="station">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Station</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.station }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="flightNumber">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Flight Number</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.flightNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="organization">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Organization</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.organization }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aircraftRegistration">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Aircraft Registration</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.aircraftRegistration }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acknowledgedBy">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Acknowledged By</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.acknowledgedBy || 'N/A' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acknowledgedAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Acknowledged At</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.acknowledgedAt ? (alert.acknowledgedAt | date:'short') : 'N/A' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="alertMessage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Alert Message</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.alertMessage }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let alert">
+              <span [class.status-open]="alert.status === 'Open'"
+                    [class.status-acknowledged]="alert.status === 'Acknowledged'"
+                    [class.status-resolved]="alert.status === 'Resolved'">
+                {{ alert.status }}
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div class="loading-container" *ngIf="loading">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Searching aircraft alerts...</p>
+      </div>
+
+      <div class="no-data" *ngIf="!loading && dataSource.data.length === 0">
+        <mat-icon>info</mat-icon>
+        <p>No alerts found for the specified criteria</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

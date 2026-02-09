@@ -1,0 +1,35 @@
+<button
+  [type]="type"
+  [disabled]="isDisabled"
+  [attr.aria-label]="ariaLabel"
+  [attr.aria-busy]="loading"
+  [attr.aria-disabled]="isDisabled"
+  [class]="hostClasses.join(' ')"
+  (click)="onClick($event)"
+  class="app-button">
+  
+  <!-- Leading icon slot -->
+  <span class="btn-icon btn-icon-leading" *ngIf="!loading">
+    <ng-content select="[leading]"></ng-content>
+  </span>
+  
+  <!-- Loading spinner -->
+  <mat-spinner
+    *ngIf="loading"
+    class="btn-spinner"
+    [diameter]="size === 'sm' ? 16 : size === 'lg' ? 24 : 20">
+  </mat-spinner>
+  
+  <!-- Button label -->
+  <span class="btn-label" *ngIf="variant !== 'icon'">
+    <ng-content></ng-content>
+  </span>
+  
+  <!-- Trailing icon slot (for icon-only buttons or trailing icons) -->
+  <span class="btn-icon btn-icon-trailing" *ngIf="!loading && variant === 'icon'">
+    <ng-content select="[trailing], mat-icon"></ng-content>
+  </span>
+  <span class="btn-icon btn-icon-trailing" *ngIf="!loading && variant !== 'icon'">
+    <ng-content select="[trailing]"></ng-content>
+  </span>
+</button>

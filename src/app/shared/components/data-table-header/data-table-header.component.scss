@@ -1,0 +1,55 @@
+// ============================================
+// DATA TABLE HEADER - COMPONENT STYLES
+// ============================================
+
+@use '../../../../styles/abstracts/variables' as *;
+
+.data-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 20px 0;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .header-info {
+    flex-shrink: 0;
+
+    .header-title {
+      margin: 0;
+      color: $color-primary;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .header-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 0.875rem;
+      color: $color-text-secondary;
+    }
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 300px;
+
+    mat-paginator {
+      flex: 1;
+      max-width: 600px;
+    }
+
+    .export-button {
+      flex-shrink: 0;
+      color: $color-primary-light;
+
+      &:hover {
+        background-color: rgba($color-primary-light, 0.1);
+      }
+    }
+  }
+}
+

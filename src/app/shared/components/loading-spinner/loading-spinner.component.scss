@@ -1,0 +1,36 @@
+@use '../../../../styles/abstracts/variables' as *;
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: $spacing-xl;
+
+  &.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: $z-index-modal;
+    backdrop-filter: blur(2px);
+  }
+
+  .loading-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacing-md;
+
+    .loading-message {
+      margin: 0;
+      font-size: $font-size-base;
+      color: $color-text-primary;
+      
+      .loading-overlay & {
+        color: white;
+      }
+    }
+  }
+}

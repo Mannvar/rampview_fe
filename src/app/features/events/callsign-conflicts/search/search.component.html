@@ -1,0 +1,175 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <mat-card class="criteria-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>search</mat-icon>
+        Callsign Conflicts - Search
+      </mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
+        <div class="form-section">
+          <h3>Search Criteria</h3>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="station">Station (IATA)</label>
+              <input matInput id="station" formControlName="station" 
+                placeholder="e.g., ANC, LAX" type="text" class="form-control">
+            </div>
+            
+            <div class="form-group">
+              <label for="origin">Origin</label>
+              <input matInput id="origin" formControlName="origin" 
+                placeholder="e.g., SFO" type="text" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="destination">Destination</label>
+              <input matInput id="destination" formControlName="destination" 
+                placeholder="e.g., LAX" type="text" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="flightNumber">Flight Number</label>
+              <input matInput id="flightNumber" formControlName="flightNumber" 
+                placeholder="e.g., 5388" type="text" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="tail">Tail Number</label>
+              <input matInput id="tail" formControlName="tail" 
+                placeholder="e.g., N899FD" type="text" class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="dateStart">Start Date</label>
+              <input matInput id="dateStart" type="date" formControlName="dateStart" 
+                class="form-control">
+            </div>
+
+            <div class="form-group">
+              <label for="dateEnd">End Date</label>
+              <input matInput id="dateEnd" type="date" formControlName="dateEnd" 
+                class="form-control">
+            </div>
+          </div>
+
+          <small class="form-text-note">
+            Separate lists with commas. Empty fields are ignored. All fields must pass for a result.
+          </small>
+        </div>
+
+        <div class="action-buttons">
+          <button mat-raised-button color="primary" type="submit" [disabled]="searching">
+            <mat-icon>search</mat-icon>
+            Search
+          </button>
+          <button mat-raised-button type="button" (click)="onReset()">
+            <mat-icon>refresh</mat-icon>
+            Reset
+          </button>
+          <button mat-raised-button type="button" (click)="exportResults()" 
+            [disabled]="results.length === 0">
+            <mat-icon>download</mat-icon>
+            Export
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Results Section -->
+  <mat-card class="results-card" *ngIf="results.length > 0">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>table_chart</mat-icon>
+        Search Results ({{ results.length }})
+      </mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="results" class="results-table">
+          <!-- Index Column -->
+          <ng-container matColumnDef="index">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let element; let i = index">{{ i + 1 }}</td>
+          </ng-container>
+
+          <!-- IATA Column -->
+          <ng-container matColumnDef="iata">
+            <th mat-header-cell *matHeaderCellDef>IATA</th>
+            <td mat-cell *matCellDef="let element">{{ element.iata }}</td>
+          </ng-container>
+
+          <!-- Creation Time Column -->
+          <ng-container matColumnDef="creationTime">
+            <th mat-header-cell *matHeaderCellDef>Creation Time</th>
+            <td mat-cell *matCellDef="let element">{{ element.creationTime }}</td>
+          </ng-container>
+
+          <!-- Closed Time Column -->
+          <ng-container matColumnDef="closedTime">
+            <th mat-header-cell *matHeaderCellDef>Closed Time</th>
+            <td mat-cell *matCellDef="let element">{{ element.closedTime || '-' }}</td>
+          </ng-container>
+
+          <!-- Conflicts Column -->
+          <ng-container matColumnDef="conflicts">
+            <th mat-header-cell *matHeaderCellDef>Conflict</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="conflict-details" *ngIf="element.conflicts && element.conflicts.length > 0">
+                <div *ngFor="let conflict of element.conflicts" class="conflict-item">
+                  <div class="conflict-header">
+                    <strong>{{ conflict.parameter }}</strong> at <strong>{{ conflict.station }}</strong>
+                  </div>
+                  <div class="conflict-flights" *ngFor="let detail of conflict.details">
+                    Flt: <strong>{{ detail.flight }}</strong> 
+                    <span *ngIf="detail.tail">Tail: <strong>{{ detail.tail }}</strong></span>
+                    <span *ngIf="detail.origDest">Orig-Dest: <strong>{{ detail.origDest }}</strong></span>
+                    <span *ngIf="detail.out">Out: <strong>{{ detail.out }}</strong></span>
+                    <span *ngIf="detail.in">In: <strong>{{ detail.in }}</strong></span>
+                  </div>
+                  <div class="conflict-time" *ngIf="conflict.conflictTime">
+                    {{ conflict.conflictTime }}
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- No Results Message -->
+  <mat-card class="no-results-card" *ngIf="!searching && results.length === 0">
+    <mat-card-content>
+      <div class="no-results-message">
+        <mat-icon>info</mat-icon>
+        <p>No conflicts found. Adjust your search criteria and try again.</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

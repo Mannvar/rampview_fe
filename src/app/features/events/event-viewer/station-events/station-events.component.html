@@ -1,0 +1,148 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <form [formGroup]="criteriaForm" (ngSubmit)="onSubmit()">
+    <app-search-criteria-layout
+      title="Station Events - Search Criteria"
+      [loading]="loading"
+        [submitDisabled]="criteriaForm.invalid"
+        submitLabel="Search"
+        resetLabel="Reset"
+        submitIcon="search"
+        resetIcon="refresh"
+        [collapsed]="searchCriteriaCollapsed"
+        (collapsedChange)="searchCriteriaCollapsed = $event"
+        (submitClicked)="onSubmit()"
+        (resetClicked)="onReset()"
+        (backClicked)="backClicked.emit()">
+        
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Station Code</mat-label>
+            <input matInput formControlName="stationCode" placeholder="e.g., MEM" maxlength="3" style="text-transform: uppercase">
+            <mat-icon matPrefix>location_on</mat-icon>
+            <mat-error *ngIf="criteriaForm.get('stationCode')?.hasError('required')">
+              Station code is required
+            </mat-error>
+            <mat-error *ngIf="criteriaForm.get('stationCode')?.hasError('pattern')">
+              Must be 3 letters
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Start Date</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+            <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+            <mat-error *ngIf="criteriaForm.get('startDate')?.hasError('required')">
+              Start date is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>End Date</mat-label>
+            <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+            <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+            <mat-error *ngIf="criteriaForm.get('endDate')?.hasError('required')">
+              End date is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </app-search-criteria-layout>
+    </form>
+
+    <mat-card class="results-card" *ngIf="resultsSubmitted">
+      <mat-card-header>
+        <div class="header-bar">
+          <div class="header-info">
+            <mat-card-title>Station Events </mat-card-title>
+            <mat-card-subtitle>{{ dataSource.data.length }} event(s) found</mat-card-subtitle>
+          </div>
+          
+          <div class="header-controls">
+            <mat-paginator 
+              [length]="dataSource.data.length"
+              [pageSizeOptions]="[5, 10, 25, 50, 100]"
+              [pageSize]="10"
+              showFirstLastButtons
+              aria-label="Select page">
+            </mat-paginator>
+            
+            <button mat-icon-button [matMenuTriggerFor]="exportMenu" *ngIf="dataSource.data.length > 0" class="export-menu-trigger">
+              <mat-icon>download</mat-icon>
+            </button>
+          </div>
+        </div>
+        
+        <mat-menu #exportMenu="matMenu">
+          <button mat-menu-item (click)="exportData('csv')"><mat-icon>description</mat-icon><span>Export as CSV</span></button>
+          <button mat-menu-item (click)="exportData('excel')"><mat-icon>table_chart</mat-icon><span>Export as Excel</span></button>
+          <button mat-menu-item (click)="exportData('json')"><mat-icon>code</mat-icon><span>Export as JSON</span></button>
+          <button mat-menu-item (click)="exportData('xml')"><mat-icon>integration_instructions</mat-icon><span>Export as XML</span></button>
+          <button mat-menu-item (click)="exportData('pdf')"><mat-icon>picture_as_pdf</mat-icon><span>Export as PDF</span></button>
+        </mat-menu>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort class="results-table">
+            <ng-container matColumnDef="stationCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Station</th>
+              <td mat-cell *matCellDef="let event">{{ event.stationCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="eventType">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Event Type</th>
+              <td mat-cell *matCellDef="let event">{{ event.eventType }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="eventTimestamp">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Timestamp</th>
+              <td mat-cell *matCellDef="let event">{{ event.eventTimestamp }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="eventDescription">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Description</th>
+              <td mat-cell *matCellDef="let event">{{ event.eventDescription }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="flightNumber">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Flight #</th>
+              <td mat-cell *matCellDef="let event">{{ event.flightNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="aircraftId">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Aircraft</th>
+              <td mat-cell *matCellDef="let event">{{ event.aircraftId }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+
+        <div class="no-data" *ngIf="dataSource.data.length === 0">
+          <mat-icon>info</mat-icon>
+          <p>No events found for the specified criteria</p>
+        </div>
+
+        <div class="form-actions">
+        </div>
+      </mat-card-content>
+    </mat-card>
+</div>

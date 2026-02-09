@@ -1,0 +1,35 @@
+<div class="data-table-header">
+  <div class="header-info">
+    <h3 class="header-title">{{ title }}</h3>
+    <p class="header-subtitle" *ngIf="subtitle">{{ subtitle }}</p>
+  </div>
+
+  <div class="header-controls">
+    <mat-paginator 
+      [length]="totalRecords"
+      [pageSizeOptions]="pageSizeOptions"
+      [pageSize]="defaultPageSize"
+      showFirstLastButtons
+      aria-label="Select page">
+    </mat-paginator>
+
+    <button 
+      *ngIf="showExportButton && totalRecords > 0"
+      mat-icon-button 
+      [matMenuTriggerFor]="exportMenu" 
+      class="export-button"
+      matTooltip="Export data">
+      <mat-icon>download</mat-icon>
+    </button>
+
+    <mat-menu #exportMenu="matMenu">
+      <button 
+        *ngFor="let format of formatsToDisplay"
+        mat-menu-item 
+        (click)="onExport(format.value)">
+        <mat-icon>{{ format.icon }}</mat-icon>
+        <span>{{ format.label }}</span>
+      </button>
+    </mat-menu>
+  </div>
+</div>

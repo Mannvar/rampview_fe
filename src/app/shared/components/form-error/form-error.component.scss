@@ -1,0 +1,8 @@
+@use '../../../../styles/abstracts/variables' as *;
+
+.error-message {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-error;
+  margin-top: $spacing-1;
+}

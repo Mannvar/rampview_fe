@@ -1,0 +1,465 @@
+<div class="main-menu-container">
+  <mat-toolbar color="primary" class="toolbar">
+    <div class="toolbar-content">
+      <div class="logo-section" (click)="backToMainMenu()" style="cursor: pointer;">
+        <img class="fedex-logo-img" src="assets/logo.png" alt="FedEx" />
+        <mat-icon class="logo-icon logo-icon-orange">flight_takeoff</mat-icon>
+        <span class="app-title">RampView</span>
+      </div>
+      
+      <!-- Horizontal Navigation Menu -->
+      <nav class="main-nav">
+        <ng-container *ngFor="let item of mainMenuItems">
+          <button mat-button 
+            [matMenuTriggerFor]="item.subItems && item.subItems.length > 0 ? itemMenu : null"
+            (click)="selectMainMenu(item)"
+            class="nav-button">
+            <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+            <span class="nav-label">{{ item.title }}</span>
+            <mat-icon *ngIf="item.subItems && item.subItems.length > 0" class="dropdown-icon">expand_more</mat-icon>
+          </button>
+
+          <!-- Dropdown menu for items with sub-menu -->
+          <mat-menu #itemMenu="matMenu" class="nav-submenu">
+            <button mat-menu-item 
+              *ngFor="let subItem of item.subItems"
+              (click)="selectReport(subItem)">
+              <mat-icon>{{ subItem.icon }}</mat-icon>
+              <span>{{ subItem.title }}</span>
+            </button>
+          </mat-menu>
+        </ng-container>
+      </nav>
+
+      <div class="user-section">
+        <span class="user-name">{{ userName }}</span>
+        <button mat-icon-button [matMenuTriggerFor]="userMenu">
+          <mat-icon>account_circle</mat-icon>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item disabled>
+            <mat-icon>person</mat-icon>
+            <span>{{ currentUser?.employeeId }}</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="toggleCardConfiguration()">
+            <mat-icon>tune</mat-icon>
+            <span>Configure Frontpage</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </mat-toolbar>
+
+  <div class="content">
+    <!-- Report View with Criteria and Results -->
+    <div class="report-view" *ngIf="selectedReport">
+      <!-- Dynamic Report Component based on selected report -->
+      <div class="report-container">
+        <!-- Flight Events Advanced -->
+        <app-flight-events-advanced 
+          *ngIf="selectedReport.route === '/reports/flight-events-advanced'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-flight-events-advanced>
+
+        <!-- Station Events -->
+        <app-station-events 
+          *ngIf="selectedReport.route === '/reports/station-events'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-station-events>
+
+        <!-- Aircraft Events -->
+        <app-aircraft-events 
+          *ngIf="selectedReport.route === '/reports/aircraft-events'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-aircraft-events>
+
+        <!-- Flight Delays Advanced -->
+        <app-flight-delays-advanced 
+          *ngIf="selectedReport.route === '/reports/flight-delays-advanced'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-flight-delays-advanced>
+
+        <!-- Station Delays -->
+        <app-station-delays 
+          *ngIf="selectedReport.route === '/reports/station-delays'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-station-delays>
+
+        <!-- ACARS Messages -->
+        <app-acars-messages 
+          *ngIf="selectedReport.route === '/reports/acars-messages'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-acars-messages>
+
+        <!-- Aircraft Alerts -->
+        <app-aircraft-alerts 
+          *ngIf="selectedReport.route === '/reports/aircraft-alerts'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-aircraft-alerts>
+
+        <!-- Alert Messages -->
+        <app-alert-messages 
+          *ngIf="selectedReport.route === '/reports/alert-messages'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-alert-messages>
+
+        <!-- Authorization Request Messages -->
+        <app-authorization-request-messages 
+          *ngIf="selectedReport.route === '/reports/authorization-request-messages'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-authorization-request-messages>
+
+        <!-- Flight Alerts -->
+        <app-flight-alerts 
+          *ngIf="selectedReport.route === '/reports/flight-alerts'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-flight-alerts>
+
+        <!-- Flight Messages -->
+        <app-flight-messages 
+          *ngIf="selectedReport.route === '/reports/flight-messages'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-flight-messages>
+
+        <!-- FOCUS Alerts -->
+        <app-focus-alerts 
+          *ngIf="selectedReport.route === '/reports/focus-alerts'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-focus-alerts>
+
+        <!-- Station Alerts -->
+        <app-station-alerts 
+          *ngIf="selectedReport.route === '/reports/station-alerts'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-station-alerts>
+
+        <!-- Switched Messages -->
+        <app-switched-messages 
+          *ngIf="selectedReport.route === '/reports/switched-messages'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-switched-messages>
+
+        <!-- Callsign Configuration -->
+        <app-callsign-configuration 
+          *ngIf="selectedReport.route === '/reports/callsign-configuration'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-callsign-configuration>
+
+        <!-- Callsign Current Alerts -->
+        <app-callsign-current-alerts 
+          *ngIf="selectedReport.route === '/reports/callsign-current-alerts'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-callsign-current-alerts>
+
+        <!-- Callsign Search -->
+        <app-callsign-search 
+          *ngIf="selectedReport.route === '/reports/callsign-search'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-callsign-search>
+
+        <!-- Message Access Control -->
+        <app-message-access-control 
+          *ngIf="selectedReport.route === '/message-access-control'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-message-access-control>
+
+        <!-- ACARS Message Access -->
+        <app-acars-message-access 
+          *ngIf="selectedReport.route === '/reports/acars-message-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-acars-message-access>
+
+        <!-- Switched Message Access -->
+        <app-switched-message-access 
+          *ngIf="selectedReport.route === '/reports/switched-message-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-switched-message-access>
+
+        <!-- Alerts Access -->
+        <app-alerts-access 
+          *ngIf="selectedReport.route === '/reports/alerts-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-alerts-access>
+
+        <!-- Activities Access -->
+        <app-activities-access 
+          *ngIf="selectedReport.route === '/reports/activities-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-activities-access>
+
+        <!-- Exceptions Access -->
+        <app-exceptions-access 
+          *ngIf="selectedReport.route === '/reports/exceptions-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-exceptions-access>
+
+        <!-- Fleet Manager Column Access -->
+        <app-fleet-manager-column-access 
+          *ngIf="selectedReport.route === '/reports/fleet-manager-column-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-fleet-manager-column-access>
+
+        <!-- Station Manager Column Access -->
+        <app-station-manager-column-access 
+          *ngIf="selectedReport.route === '/reports/station-manager-column-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-station-manager-column-access>
+
+        <!-- Launch Manager Inbound Access -->
+        <app-launch-manager-inbound-access 
+          *ngIf="selectedReport.route === '/reports/launch-manager-inbound-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-launch-manager-inbound-access>
+
+        <!-- Launch Manager Outbound Access -->
+        <app-launch-manager-outbound-access 
+          *ngIf="selectedReport.route === '/reports/launch-manager-outbound-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-launch-manager-outbound-access>
+
+        <!-- Launch Manager Other Access -->
+        <app-launch-manager-other-access 
+          *ngIf="selectedReport.route === '/reports/launch-manager-other-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-launch-manager-other-access>
+
+        <!-- Flight Message Access -->
+        <app-flight-message-access 
+          *ngIf="selectedReport.route === '/reports/flight-message-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-flight-message-access>
+
+        <!-- Weather Message Access -->
+        <app-weather-message-access 
+          *ngIf="selectedReport.route === '/reports/weather-message-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-weather-message-access>
+
+        <!-- FOCUS Message Access -->
+        <app-focus-message-access 
+          *ngIf="selectedReport.route === '/reports/focus-message-access'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-focus-message-access>
+
+        <!-- GTM -->
+        <app-gtm 
+          *ngIf="selectedReport.route === '/gtm'"
+          [breadcrumbMenu]="selectedMenu?.title || ''"
+          [breadcrumbPage]="selectedReport.title"
+          (backClicked)="backToMainMenu()">
+        </app-gtm>
+
+        <!-- Icon Help -->
+        <app-icon-help 
+          *ngIf="selectedReport.route === '/help/icon-help'">
+        </app-icon-help>
+      </div>
+    </div>
+
+    <!-- Welcome message when no report selected -->
+    <div class="content welcome-page" *ngIf="!selectedReport">
+      <!-- Configuration Mode Banner -->
+      <div class="config-mode-banner" *ngIf="isConfiguringCards">
+        <div class="banner-content">
+          <mat-icon class="banner-icon">edit</mat-icon>
+          <div class="banner-text">
+            <h2>Configuration Mode</h2>
+            <p>Drag cards to reorder, click ✕ to remove, or click + to add new cards (max 12)</p>
+          </div>
+        </div>
+        <div class="banner-actions">
+          <button mat-raised-button color="primary" (click)="saveConfiguration()" class="save-button">
+            <mat-icon>check</mat-icon>
+            Save
+          </button>
+          <button mat-stroked-button (click)="cancelConfiguration()" class="cancel-button">
+            <mat-icon>close</mat-icon>
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Personalized Welcome Banner -->
+      <div class="welcome-banner" *ngIf="!isConfiguringCards">
+        <h1 class="welcome-title">Welcome back, {{ currentUser?.username || 'User' }}!</h1>
+        <p class="welcome-subtitle">Quick access to your most used features</p>
+      </div>
+
+      <!-- Info Cards (only show when not configuring) -->
+      <!-- <div class="info-cards" *ngIf="!isConfiguringCards">
+        <div class="info-card">
+          <mat-icon class="info-icon">dashboard</mat-icon>
+          <div class="info-content">
+            <div class="info-value">{{ quickAccessCards.length }}</div>
+            <div class="info-label">Quick Access Cards</div>
+          </div>
+        </div>
+        <div class="info-card">
+          <mat-icon class="info-icon">tune</mat-icon>
+          <div class="info-content">
+            <div class="info-value">Customizable</div>
+            <div class="info-label">Up to 12 Cards</div>
+          </div>
+        </div>
+        <div class="info-card clickable" (click)="toggleCardConfiguration()">
+          <mat-icon class="info-icon">settings</mat-icon>
+          <div class="info-content">
+            <div class="info-value">Configure</div>
+            <div class="info-label">Personalize Your View</div>
+          </div>
+        </div>
+      </div> -->
+
+      <!-- Module Cards Grid -->
+      <div 
+        class="module-grid" 
+        cdkDropList
+        [cdkDropListDisabled]="!isConfiguringCards"
+        (cdkDropListDropped)="onCardDrop($event)">
+        <div 
+          class="module-card" 
+          *ngFor="let card of quickAccessCards" 
+          [class.config-mode]="isConfiguringCards"
+          [cdkDragDisabled]="!isConfiguringCards"
+          cdkDrag
+          (click)="navigateToCard(card)">
+          <!-- Delete button in config mode -->
+          <button 
+            *ngIf="isConfiguringCards" 
+            mat-icon-button 
+            class="card-delete-btn"
+            (click)="removeCard(card, $event)">
+            <mat-icon>close</mat-icon>
+          </button>
+          
+          <!-- Drag handle in config mode -->
+          <div *ngIf="isConfiguringCards" class="drag-handle" cdkDragHandle>
+            <mat-icon>drag_indicator</mat-icon>
+          </div>
+
+          <div class="module-header">
+            <div class="module-icon-wrapper">
+              <mat-icon class="module-icon">{{ card.icon }}</mat-icon>
+            </div>
+            <span class="module-badge">{{ card.category }}</span>
+          </div>
+          <h3 class="module-title">{{ card.title }}</h3>
+          <p class="module-description">{{ card.description }}</p>
+          <div class="module-meta" *ngIf="!isConfiguringCards">
+            <span class="meta-item">
+              <mat-icon class="meta-icon">touch_app</mat-icon>
+              Quick Access
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Cards to Add (only show in config mode) -->
+      <div class="available-cards-section" *ngIf="isConfiguringCards && availableCards.length > 0">
+        <h3 class="section-title">
+          <mat-icon>add_circle_outline</mat-icon>
+          Available Cards to Add
+        </h3>
+        <div class="available-cards-grid">
+          <div 
+            class="available-card" 
+            *ngFor="let card of availableCards"
+            [class.disabled]="quickAccessCards.length >= 12"
+            (click)="addCard(card, $event)">
+            <button 
+              mat-icon-button 
+              class="card-add-btn"
+              [disabled]="quickAccessCards.length >= 12">
+              <mat-icon>add_circle</mat-icon>
+            </button>
+            
+            <div class="module-header">
+              <div class="module-icon-wrapper small">
+                <mat-icon class="module-icon">{{ card.icon }}</mat-icon>
+              </div>
+              <span class="module-badge">{{ card.category }}</span>
+            </div>
+            <h4 class="module-title small">{{ card.title }}</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- Configuration Hint -->
+      <div class="config-hint" *ngIf="!isConfiguringCards">
+        <mat-icon>info</mat-icon>
+        <span>Click on any card to access the feature, or use "Configure Frontpage" from the user menu to customize your dashboard</span>
+      </div>
+    </div>
+
+    <!-- Router outlet for direct route components like GTM -->
+    <router-outlet></router-outlet>
+  </div>
+</div>

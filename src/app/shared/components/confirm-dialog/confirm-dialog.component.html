@@ -1,0 +1,26 @@
+<div class="confirm-dialog" #dialogContent cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+  <!-- Header -->
+  <div class="dialog-header">
+    <mat-icon *ngIf="data.icon" [class]="'icon-' + data.iconColor">
+      {{ data.icon }}
+    </mat-icon>
+    <h2 mat-dialog-title class="dialog-title">{{ data.title }}</h2>
+  </div>
+
+  <!-- Content -->
+  <mat-dialog-content class="dialog-content">
+    <p class="dialog-message">{{ data.message }}</p>
+  </mat-dialog-content>
+
+  <!-- Actions -->
+  <mat-dialog-actions class="dialog-actions">
+    <app-button
+      *ngFor="let button of data.buttons"
+      [variant]="button.variant || 'primary'"
+      [attr.data-color]="button.color"
+      (click)="onButtonClick(button.value)"
+      class="dialog-button">
+      {{ button.label }}
+    </app-button>
+  </mat-dialog-actions>
+</div>

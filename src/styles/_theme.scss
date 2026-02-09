@@ -1,0 +1,231 @@
+/**
+ * Theme System - CSS Custom Properties
+ * 
+ * This file defines the theme architecture using CSS custom properties.
+ * Themes are managed by ThemeService and applied dynamically at runtime.
+ */
+
+/* =================================
+   Light Theme (Default)
+   ================================= */
+:root,
+.light-theme {
+  /* Primary colors */
+  --primary-color: #1976d2;
+  --primary-light: #63a4ff;
+  --primary-dark: #004ba0;
+  --primary-contrast: #ffffff;
+
+  /* Accent colors */
+  --accent-color: #ff4081;
+  --accent-light: #ff79b0;
+  --accent-dark: #c60055;
+  --accent-contrast: #ffffff;
+
+  /* Warn colors */
+  --warn-color: #f44336;
+  --warn-light: #ff7961;
+  --warn-dark: #ba000d;
+
+  /* Background colors */
+  --background-color: #fafafa;
+  --surface-color: #ffffff;
+  --card-background: #ffffff;
+
+  /* Text colors */
+  --text-primary: rgba(0, 0, 0, 0.87);
+  --text-secondary: rgba(0, 0, 0, 0.54);
+  --text-disabled: rgba(0, 0, 0, 0.38);
+  --text-hint: rgba(0, 0, 0, 0.38);
+
+  /* Border colors */
+  --border-color: rgba(0, 0, 0, 0.12);
+  --divider-color: rgba(0, 0, 0, 0.12);
+
+  /* Status colors */
+  --success-color: #4caf50;
+  --error-color: #f44336;
+  --warning-color: #ff9800;
+  --info-color: #2196f3;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.19);
+
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+
+  /* Border radius */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+}
+
+/* =================================
+   Dark Theme
+   ================================= */
+.dark-theme {
+  /* Primary colors */
+  --primary-color: #90caf9;
+  --primary-light: #c3fdff;
+  --primary-dark: #5d99c6;
+  --primary-contrast: #000000;
+
+  /* Accent colors */
+  --accent-color: #f48fb1;
+  --accent-light: #ffc1e3;
+  --accent-dark: #bf5f82;
+  --accent-contrast: #000000;
+
+  /* Warn colors */
+  --warn-color: #ef5350;
+  --warn-light: #ff867c;
+  --warn-dark: #b61827;
+
+  /* Background colors */
+  --background-color: #303030;
+  --surface-color: #424242;
+  --card-background: #424242;
+
+  /* Text colors */
+  --text-primary: rgba(255, 255, 255, 0.87);
+  --text-secondary: rgba(255, 255, 255, 0.54);
+  --text-disabled: rgba(255, 255, 255, 0.38);
+  --text-hint: rgba(255, 255, 255, 0.38);
+
+  /* Border colors */
+  --border-color: rgba(255, 255, 255, 0.12);
+  --divider-color: rgba(255, 255, 255, 0.12);
+
+  /* Status colors */
+  --success-color: #66bb6a;
+  --error-color: #ef5350;
+  --warning-color: #ffa726;
+  --info-color: #42a5f5;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* =================================
+   Theme Application
+   ================================= */
+
+/* Apply background color to body */
+body {
+  background-color: var(--background-color);
+  color: var(--text-primary);
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+/* Card styles using theme variables */
+.card,
+.mat-card {
+  background-color: var(--card-background);
+  color: var(--text-primary);
+}
+
+/* Border styles */
+.border {
+  border: 1px solid var(--border-color);
+}
+
+.divider {
+  border-bottom: 1px solid var(--divider-color);
+}
+
+/* Shadow utilities */
+.shadow-sm {
+  box-shadow: var(--shadow-sm);
+}
+
+.shadow-md {
+  box-shadow: var(--shadow-md);
+}
+
+.shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Text color utilities */
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-disabled {
+  color: var(--text-disabled);
+}
+
+.text-hint {
+  color: var(--text-hint);
+}
+
+/* Status color utilities */
+.text-success {
+  color: var(--success-color);
+}
+
+.text-error {
+  color: var(--error-color);
+}
+
+.text-warning {
+  color: var(--warning-color);
+}
+
+.text-info {
+  color: var(--info-color);
+}
+
+/* Background color utilities */
+.bg-primary {
+  background-color: var(--primary-color);
+  color: var(--primary-contrast);
+}
+
+.bg-accent {
+  background-color: var(--accent-color);
+  color: var(--accent-contrast);
+}
+
+.bg-surface {
+  background-color: var(--surface-color);
+}
+
+/* =================================
+   Smooth Theme Transitions
+   ================================= */
+
+/* Add transitions to elements that change with theme */
+*,
+*::before,
+*::after {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--transition-normal);
+  transition-timing-function: ease-in-out;
+}
+
+/* Disable transitions for reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+  }
+}

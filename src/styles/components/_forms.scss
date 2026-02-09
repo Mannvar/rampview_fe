@@ -1,0 +1,48 @@
+// ============================================
+// FORM COMPONENT STYLES
+// ============================================
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// Form grid
+.form-grid {
+  @include form-grid(250px, $spacing-md);
+}
+
+// Form actions
+.form-actions {
+  display: flex;
+  gap: $spacing-3;
+  justify-content: flex-start;
+  margin-top: $spacing-md;
+
+  button {
+    @include button-base;
+  }
+}
+
+// Mat form field overrides
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+// Search form specific styles
+.search-form {
+  .mat-mdc-form-field {
+    margin-bottom: $spacing-md;
+  }
+}
+
+// Responsive forms
+@include respond-to('sm') {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include respond-to('md') {
+  .form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}

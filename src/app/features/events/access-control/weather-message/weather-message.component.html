@@ -1,0 +1,128 @@
+<div class="report-container">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+      [items]="breadcrumbItems"
+      [showBackButton]="true"
+      (back)="backClicked.emit()">
+    </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  
+  
+  <mat-card>
+    <mat-card-header>
+      <mat-icon mat-card-avatar>cloud</mat-icon>
+      <mat-card-title>Weather Message Access Control</mat-card-title>
+      <mat-card-subtitle>Manage access permissions for weather messages</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form [formGroup]="searchForm" (ngSubmit)="onSearch()">
+        <div class="search-criteria">
+          <p class="placeholder-text">Search criteria configuration placeholder</p>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Search Criteria</mat-label>
+            <input matInput formControlName="searchCriteria" placeholder="Enter search criteria">
+          </mat-form-field>
+        </div>
+        
+        <div class="button-group">
+          <button mat-raised-button color="primary" type="submit" [disabled]="loading">
+            <mat-icon>search</mat-icon>
+            Search
+          </button>
+          <button mat-raised-button type="button" (click)="onReset()">
+            <mat-icon>refresh</mat-icon>
+            Reset
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Results Section -->
+  <mat-card *ngIf="resultsSubmitted" class="results-card">
+    <mat-card-header>
+      <div class="header-bar">
+        <div class="header-info">
+          <mat-card-title>Access Control </mat-card-title>
+          <mat-card-subtitle>{{ dataSource.data.length }} record(s) found</mat-card-subtitle>
+        </div>
+        
+        <div class="header-actions">
+          <mat-paginator 
+            [pageSizeOptions]="[10, 25, 50, 100]" 
+            [pageSize]="25"
+            showFirstLastButtons
+            aria-label="Select page">
+          </mat-paginator>
+          
+          <button mat-icon-button [matMenuTriggerFor]="exportMenu" *ngIf="dataSource.data.length > 0" class="export-button">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+      </div>
+      
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item (click)="exportData('csv')">
+          <mat-icon>description</mat-icon>
+          <span>Export as CSV</span>
+        </button>
+        <button mat-menu-item (click)="exportData('excel')">
+          <mat-icon>table_chart</mat-icon>
+          <span>Export as Excel</span>
+        </button>
+        <button mat-menu-item (click)="exportData('pdf')">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <span>Export as PDF</span>
+        </button>
+      </mat-menu>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" class="results-table">
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef>Timestamp</th>
+            <td mat-cell *matCellDef="let element">{{element.timestamp | date:'short'}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef>User</th>
+            <td mat-cell *matCellDef="let element">{{element.user}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let element">{{element.action}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="resource">
+            <th mat-header-cell *matHeaderCellDef>Resource</th>
+            <td mat-cell *matCellDef="let element">{{element.resource}}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="status-badge" [ngClass]="'status-' + element.status.toLowerCase()">
+                {{element.status}}
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

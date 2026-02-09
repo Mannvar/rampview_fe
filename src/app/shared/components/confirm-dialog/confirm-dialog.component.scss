@@ -1,0 +1,89 @@
+@use '../../../../styles/abstracts/variables' as *;
+
+.confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  max-width: 600px;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-lg $spacing-lg $spacing-md;
+
+  mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+    
+    &.icon-primary {
+      color: $color-primary;
+    }
+    
+    &.icon-accent {
+      color: $color-accent;
+    }
+    
+    &.icon-warn {
+      color: $color-error;
+    }
+    
+    &.icon-success {
+      color: $color-success;
+    }
+  }
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  flex: 1;
+}
+
+.dialog-content {
+  padding: 0 $spacing-lg $spacing-lg;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.dialog-message {
+  margin: 0;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  color: $color-text-secondary;
+  white-space: pre-wrap;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg $spacing-lg;
+  border-top: 1px solid $color-divider;
+  margin: 0;
+}
+
+.dialog-button {
+  min-width: 80px;
+
+  &[data-color="warn"] {
+    --button-bg: #{$color-error};
+    --button-bg-hover: #{$color-error};
+    --button-border: #{$color-error};
+  }
+}
+
+// Responsive
+@media (max-width: $breakpoint-sm) {
+  .dialog-actions {
+    flex-direction: column-reverse;
+    
+    .dialog-button {
+      width: 100%;
+    }
+  }
+}

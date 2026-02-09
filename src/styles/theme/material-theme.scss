@@ -1,0 +1,84 @@
+// Custom Angular Material theme - FedEx-Inspired Design
+@use '@angular/material' as mat;
+@use '../abstracts/variables' as vars;
+
+// Include Material core styles (only once per app)
+@include mat.core();
+
+// Define custom FedEx-inspired palettes
+$fedex-purple: (
+  50: #F3E5F5,
+  100: #E1BEE7,
+  200: #CE93D8,
+  300: #BA68C8,
+  400: #AB47BC,
+  500: #4D148C,  // FedEx Purple
+  600: #36006F,
+  700: #2D0059,
+  800: #240046,
+  900: #1A0033,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: white,
+    400: white,
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+$fedex-orange: (
+  50: #FFF3E0,
+  100: #FFE0B2,
+  200: #FFCC80,
+  300: #FFB74D,
+  400: #FFA726,
+  500: #FF6600,  // FedEx Orange
+  600: #E65C00,
+  700: #CC5200,
+  800: #B34700,
+  900: #993D00,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: rgba(black, 0.87),
+    400: rgba(black, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+// Create palettes from custom colors
+$primary-palette: mat.define-palette($fedex-purple, 500, 300, 700);
+$accent-palette: mat.define-palette($fedex-orange, 500, 300, 700);
+$warn-palette: mat.define-palette(mat.$red-palette, 500, 300, 700);
+
+$typography-config: mat.define-typography-config(
+  $font-family: vars.$font-family-base,
+  $headline-6: mat.define-typography-level(20px, vars.$line-height-normal, vars.$font-weight-semibold),
+  $body-1: mat.define-typography-level(vars.$font-size-base, vars.$line-height-normal, vars.$font-weight-regular),
+  $button: mat.define-typography-level(vars.$font-size-base, vars.$line-height-normal, vars.$font-weight-medium)
+);
+
+$rampview-theme: mat.define-light-theme(
+  (
+    color: (
+      primary: $primary-palette,
+      accent: $accent-palette,
+      warn: $warn-palette
+    ),
+    typography: $typography-config,
+    density: 0
+  )
+);
+
+// Apply theme to all Angular Material components
+@include mat.all-component-themes($rampview-theme);

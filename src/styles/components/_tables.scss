@@ -1,0 +1,48 @@
+// ============================================
+// TABLE COMPONENT STYLES
+// ============================================
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.table-container {
+  overflow-x: auto;
+  margin-top: $spacing-md;
+  border-radius: $border-radius-sm;
+  border: $border-width-thin solid $color-border-medium;
+}
+
+.results-table,
+.gtm-table,
+.data-table {
+  @include table-base;
+  
+  // Ensure header styles are applied
+  th,
+  th[mat-header-cell],
+  .mat-mdc-header-cell {
+    background-color: $color-primary !important;
+    color: white !important;
+    font-weight: $font-weight-semibold !important;
+  }
+}
+
+// Responsive table
+@include respond-to('sm') {
+  .table-container {
+    font-size: $font-size-sm;
+  }
+
+  .results-table,
+  .gtm-table,
+  .data-table {
+    th, td {
+      padding: $spacing-2 $spacing-3;
+    }
+  }
+}
+
+// Table wrapper for consistent spacing
+.table-wrapper {
+  margin-top: $spacing-md;
+}

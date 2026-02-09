@@ -1,0 +1,216 @@
+@import '../../../../styles/abstracts/variables';
+
+.data-table-container {
+  position: relative;
+  width: 100%;
+  background: var(--surface-color);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.8);
+    z-index: 10;
+  }
+
+  .export-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+
+    .export-button {
+      background: var(--surface-color);
+      box-shadow: var(--shadow-sm);
+
+      &:hover {
+        background: var(--hover-bg);
+      }
+    }
+  }
+
+  .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+
+    &.sticky-header {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+  }
+
+  table {
+    width: 100%;
+    background: var(--surface-color);
+
+    &.row-clickable {
+      tr.mat-row {
+        cursor: pointer;
+        transition: background-color var(--transition-duration-fast) var(--transition-easing);
+
+        &:hover {
+          background-color: var(--hover-bg);
+        }
+      }
+    }
+
+    // Header Styles - Use ::ng-deep to penetrate Material component encapsulation
+    ::ng-deep th.mat-header-cell,
+    ::ng-deep .mat-mdc-header-cell {
+      background: $color-primary !important;
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: white !important;
+      border-bottom: 2px solid $color-primary;
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
+
+    // Cell Styles
+    td.mat-cell {
+      padding: 12px 16px;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--divider-color);
+    }
+
+    // Selection Column
+    .selection-cell {
+      width: 48px;
+      padding: 8px !important;
+      text-align: center;
+    }
+
+    // Actions Column
+    .actions-column-header,
+    .actions-cell {
+      width: auto;
+      text-align: right;
+      padding-right: 8px !important;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+      align-items: center;
+
+      .action-button {
+        .action-label {
+          font-size: 0.75rem;
+          text-transform: uppercase;
+          font-weight: 500;
+        }
+      }
+    }
+
+    // Row States
+    tr.mat-row {
+      &.selected {
+        background-color: var(--selected-bg);
+      }
+
+      &:hover {
+        background-color: var(--hover-bg);
+      }
+    }
+
+    // Empty State
+    .empty-row {
+      height: 200px;
+
+      .empty-cell {
+        border-bottom: none;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 48px 24px;
+        color: var(--text-disabled);
+
+        .empty-icon {
+          font-size: 64px;
+          width: 64px;
+          height: 64px;
+          margin-bottom: 16px;
+          opacity: 0.3;
+        }
+
+        .empty-message {
+          margin: 0;
+          font-size: 1rem;
+        }
+      }
+    }
+  }
+
+  // Paginator Styles
+  ::ng-deep mat-paginator {
+    background: var(--background-color);
+    border-top: 1px solid var(--divider-color);
+
+    .mat-mdc-paginator-container {
+      padding: 8px 16px;
+      min-height: 56px;
+    }
+
+    .mat-mdc-paginator-page-size-label,
+    .mat-mdc-paginator-range-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+  }
+
+  // Sort Header Styles
+  ::ng-deep .mat-sort-header-arrow {
+    color: var(--primary-color);
+  }
+
+  // Checkbox Styles
+  ::ng-deep .mat-mdc-checkbox {
+    .mdc-checkbox__background {
+      border-color: var(--border-color);
+    }
+
+    &.mat-mdc-checkbox-checked {
+      .mdc-checkbox__background {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .data-table-container {
+    .table-wrapper {
+      &.sticky-header {
+        max-height: 400px;
+      }
+    }
+
+    table {
+      th.mat-header-cell,
+      td.mat-cell {
+        padding: 8px 12px;
+        font-size: 0.8125rem;
+      }
+
+      .selection-cell {
+        width: 40px;
+      }
+    }
+  }
+}

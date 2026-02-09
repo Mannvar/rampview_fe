@@ -1,0 +1,175 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <form [formGroup]="criteriaForm" (ngSubmit)="onSubmit()">
+    <app-search-criteria-layout
+      title="Flight Delays - Search Criteria"
+      [loading]="loading"
+        [submitDisabled]="criteriaForm.invalid"
+        submitLabel="Search"
+        resetLabel="Reset"
+        submitIcon="search"
+        resetIcon="refresh"
+        [collapsed]="searchCriteriaCollapsed"
+        (collapsedChange)="searchCriteriaCollapsed = $event"
+        (submitClicked)="onSubmit()"
+        (resetClicked)="onReset()"
+        (backClicked)="backClicked.emit()">
+        
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Flight Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="fltDt" placeholder="Select date">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="criteriaForm.get('fltDt')?.hasError('required')">
+              Flight date is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Flight Number</mat-label>
+            <input matInput formControlName="fltNbr" placeholder="e.g., 1234" maxlength="4" (blur)="onFlightNumberBlur()">
+            <mat-icon matPrefix>flight</mat-icon>
+            <mat-error *ngIf="criteriaForm.get('fltNbr')?.hasError('required')">
+              Flight number is required
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Flight Leg</mat-label>
+            <input matInput formControlName="fltLeg" placeholder="e.g., 01" maxlength="2" (blur)="onFlightLegBlur()">
+            <mat-icon matPrefix>flight_takeoff</mat-icon>
+            <mat-error *ngIf="criteriaForm.get('fltLeg')?.hasError('pattern')">
+              Must be numeric (max 2 digits)
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Origin Station</mat-label>
+            <input matInput formControlName="originStn" placeholder="e.g., MEM" maxlength="3" style="text-transform: uppercase" (blur)="onOriginStationBlur()">
+            <mat-icon matPrefix>flight_takeoff</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Destination Station</mat-label>
+            <input matInput formControlName="destStn" placeholder="e.g., IND" maxlength="3" style="text-transform: uppercase" (blur)="onDestStationBlur()">
+            <mat-icon matPrefix>flight_land</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Min Delay Minutes</mat-label>
+            <input matInput formControlName="minDelayMinutes" placeholder="e.g., 15" type="number" min="1">
+            <mat-icon matPrefix>timer</mat-icon>
+            <mat-error *ngIf="criteriaForm.get('minDelayMinutes')?.hasError('min')">
+              Must be a positive number
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </app-search-criteria-layout>
+    </form>
+
+    <mat-card class="results-card" *ngIf="resultsSubmitted">
+      <mat-card-header>
+        <div class="header-bar">
+          <div class="header-info">
+            <mat-card-title>Flight Delays </mat-card-title>
+            <mat-card-subtitle>{{ dataSource.data.length }} delay(s) found</mat-card-subtitle>
+          </div>
+          
+          <div class="header-controls">
+            <mat-paginator 
+              [length]="dataSource.data.length"
+              [pageSizeOptions]="[5, 10, 25, 50, 100]"
+              [pageSize]="10"
+              showFirstLastButtons
+              aria-label="Select page">
+            </mat-paginator>
+            
+            <button mat-icon-button [matMenuTriggerFor]="exportMenu" *ngIf="dataSource.data.length > 0" class="export-menu-trigger">
+              <mat-icon>download</mat-icon>
+            </button>
+          </div>
+        </div>
+        
+        <mat-menu #exportMenu="matMenu">
+          <button mat-menu-item (click)="exportData('csv')"><mat-icon>description</mat-icon><span>Export as CSV</span></button>
+          <button mat-menu-item (click)="exportData('excel')"><mat-icon>table_chart</mat-icon><span>Export as Excel</span></button>
+          <button mat-menu-item (click)="exportData('json')"><mat-icon>code</mat-icon><span>Export as JSON</span></button>
+          <button mat-menu-item (click)="exportData('xml')"><mat-icon>integration_instructions</mat-icon><span>Export as XML</span></button>
+          <button mat-menu-item (click)="exportData('pdf')"><mat-icon>picture_as_pdf</mat-icon><span>Export as PDF</span></button>
+        </mat-menu>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="dataSource" matSort class="results-table">
+            <ng-container matColumnDef="flightDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.flightDate }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="flightNumber">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Flight #</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.flightNumber }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="flightLeg">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Leg</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.flightLeg }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="originStation">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Origin</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.originStation }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="destinationStation">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Destination</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.destinationStation }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="delayReason">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Delay Reason</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.delayReason }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="delayMinutes">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Minutes</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.delayMinutes }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="delayTimestamp">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Timestamp</th>
+              <td mat-cell *matCellDef="let delay">{{ delay.delayTimestamp }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+
+        <div class="no-data" *ngIf="dataSource.data.length === 0">
+          <mat-icon>info</mat-icon>
+          <p>No delays found for the specified criteria</p>
+        </div>
+
+        <div class="form-actions">
+        </div>
+      </mat-card-content>
+    </mat-card>
+</div>

@@ -1,0 +1,114 @@
+@use '../../../../styles/abstracts/variables' as *;
+
+.app-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-1;
+  padding: $spacing-1 $spacing-2;
+  border-radius: $border-radius-sm;
+  font-family: $font-family-base;
+  font-weight: $font-weight-medium;
+  line-height: $line-height-tight;
+  white-space: nowrap;
+  user-select: none;
+}
+
+// Size variants
+.badge-sm {
+  font-size: $font-size-xs;
+  padding: 2px $spacing-2;
+  
+  .badge-remove mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.badge-md {
+  font-size: $font-size-sm;
+  padding: $spacing-1 $spacing-3;
+  
+  .badge-remove mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.badge-lg {
+  font-size: $font-size-base;
+  padding: $spacing-2 $spacing-4;
+  
+  .badge-remove mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Color variants
+.badge-success {
+  background-color: lighten($color-success, 45%);
+  color: darken($color-success, 15%);
+  border: $border-width-thin solid lighten($color-success, 35%);
+}
+
+.badge-warning {
+  background-color: lighten($color-warning, 45%);
+  color: darken($color-warning, 15%);
+  border: $border-width-thin solid lighten($color-warning, 35%);
+}
+
+.badge-error {
+  background-color: lighten($color-error, 45%);
+  color: darken($color-error, 15%);
+  border: $border-width-thin solid lighten($color-error, 35%);
+}
+
+.badge-info {
+  background-color: lighten($color-info, 45%);
+  color: darken($color-info, 15%);
+  border: $border-width-thin solid lighten($color-info, 35%);
+}
+
+.badge-neutral {
+  background-color: $color-background-tertiary;
+  color: $color-text-secondary;
+  border: $border-width-thin solid $color-border-medium;
+}
+
+// Pill style
+.badge-pill {
+  border-radius: $border-radius-full;
+}
+
+// Remove button
+.badge-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  margin-left: $spacing-1;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  transition: opacity $transition-fast $easing-default;
+  
+  &:hover {
+    opacity: 1;
+  }
+  
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: $border-radius-full;
+  }
+}
+
+.badge-removable {
+  padding-right: $spacing-1;
+}

@@ -1,0 +1,66 @@
+<div class="selection-summary" [class.has-changes]="hasChanges">
+  <!-- Selection Count -->
+  <div class="selection-info">
+    <span class="selection-count" [class.has-selection]="hasSelection">
+      {{ selectionText }}
+    </span>
+    
+    <span class="unsaved-indicator" *ngIf="hasChanges" aria-live="polite">
+      <span class="dot"></span>
+      Unsaved changes
+    </span>
+  </div>
+
+  <!-- Actions -->
+  <div class="selection-actions">
+    <!-- Selection Controls -->
+    <div class="selection-controls" *ngIf="hasSelection || !allSelected">
+      <app-button
+        *ngIf="showSelectAll && !allSelected"
+        variant="text"
+        size="sm"
+        [disabled]="disabled"
+        (click)="onSelectAll()"
+        aria-label="Select all items">
+        {{ selectAllLabel }}
+      </app-button>
+
+      <app-button
+        *ngIf="showClear && hasSelection"
+        variant="text"
+        size="sm"
+        [disabled]="disabled"
+        (click)="onClearSelection()"
+        aria-label="Clear selection">
+        {{ clearLabel }}
+      </app-button>
+    </div>
+
+    <!-- Save/Cancel Controls -->
+    <div class="change-controls" *ngIf="hasChanges">
+      <app-button
+        *ngIf="showCancel"
+        variant="outline"
+        size="sm"
+        [disabled]="disabled || loading"
+        (click)="onCancel()">
+        {{ cancelLabel }}
+      </app-button>
+
+      <app-button
+        *ngIf="showSave"
+        variant="primary"
+        size="sm"
+        [disabled]="disabled"
+        [loading]="loading"
+        (click)="onSave()">
+        {{ saveLabel }}
+      </app-button>
+    </div>
+
+    <!-- Custom Actions Slot -->
+    <div class="custom-actions">
+      <ng-content select="[actions]"></ng-content>
+    </div>
+  </div>
+</div>

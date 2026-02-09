@@ -1,0 +1,65 @@
+// ============================================
+// LAYOUT CONTAINER STYLES
+// ============================================
+
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+.report-container {
+  padding: $spacing-lg;
+  
+  @include respond-to('sm') {
+    padding: $spacing-md;
+  }
+}
+
+.report-content {
+  padding: 20px;
+  
+  @include respond-to('sm') {
+    padding: $spacing-md;
+  }
+}
+
+.breadcrumb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-md;
+  background-color: rgba(0, 0, 0, 0.02);
+  border-radius: 4px;
+  
+  .collapse-toggle {
+    background-color: $color-primary;
+    color: white;
+    
+    &:hover {
+      background-color: $color-primary-dark;
+    }
+    
+    mat-icon {
+      transition: transform 0.3s ease;
+    }
+  }
+}
+
+.app-container {
+  min-height: 100vh;
+  background: linear-gradient(to bottom, $color-background-secondary 0%, #c3cfe2 100%);
+}
+
+.content-wrapper {
+  padding: $spacing-lg;
+  
+  @include respond-to('sm') {
+    padding: $spacing-md;
+  }
+}
+
+.gtm-container {
+  padding: $spacing-lg;
+
+  @include respond-to('sm') {
+    padding: $spacing-md;
+  }
+}

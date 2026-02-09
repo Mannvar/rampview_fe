@@ -1,0 +1,36 @@
+// ============================================
+// FLIGHT EVENTS ADVANCED - COMPONENT STYLES
+// ============================================
+// All common styles are now in global styles
+// This file contains only component-specific overrides
+
+// Component-specific spinner styles if needed
+mat-spinner {
+  margin-right: 8px;
+}
+
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  
+  .header-info {
+    flex: 0 0 auto;
+  }
+  
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+    
+    mat-paginator {
+      background: transparent;
+    }
+    
+    .export-menu-trigger {
+      flex-shrink: 0;
+    }
+  }
+}

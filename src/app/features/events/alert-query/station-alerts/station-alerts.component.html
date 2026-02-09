@@ -1,0 +1,273 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <form [formGroup]="searchForm" (ngSubmit)="onSubmit()">
+    <app-search-criteria-layout 
+      [title]="'Station Alerts - Search Criteria'"
+      [loading]="loading"
+      [submitDisabled]="searchForm.invalid"
+      [hasDisplayOptions]="true"
+      [collapsed]="searchCriteriaCollapsed"
+      (collapsedChange)="searchCriteriaCollapsed = $event"
+      submitLabel="Search"
+      resetLabel="Reset"
+      submitIcon="search"
+      resetIcon="refresh"
+      (submitClicked)="onSubmit()"
+      (resetClicked)="onReset()">
+      <div class="search-criteria">
+      
+      <div class="search-row">
+        <!-- Station Type Selection -->
+        <mat-form-field appearance="outline" class="station-type-field">
+          <mat-label>Station Type</mat-label>
+          <mat-select formControlName="stationType">
+            <mat-option value="iata">IATA Station</mat-option>
+            <mat-option value="icao">ICAO Station</mat-option>
+            <mat-option value="region">Region</mat-option>
+          </mat-select>
+          <mat-icon matPrefix>location_on</mat-icon>
+        </mat-form-field>
+
+        <!-- Station Identifier (for IATA/ICAO) -->
+        <mat-form-field appearance="outline" floatLabel="always" class="station-identifier-field" *ngIf="searchForm.value.stationType !== 'region'">
+          <mat-label>{{searchForm.value.stationType === 'iata' ? 'IATA' : 'ICAO'}} Station Code</mat-label>
+          <input matInput formControlName="stationIdentifier" required 
+                 [placeholder]="searchForm.value.stationType === 'iata' ? 'e.g., MEM' : 'e.g., KMEM'"
+                 (input)="onStationCodeInput($event)"
+                 style="text-transform: uppercase;">
+          <mat-icon matPrefix>flight_takeoff</mat-icon>
+          <mat-error *ngIf="searchForm.get('stationIdentifier')?.hasError('required')">
+            Station code is required
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Regions (Multi-select) - only shown when Region is selected -->
+        <mat-form-field appearance="outline" class="regions-field" *ngIf="searchForm.value.stationType === 'region'">
+          <mat-label>Regions</mat-label>
+          <mat-select formControlName="regions" multiple panelClass="regions-panel">
+            <mat-select-trigger>
+              <span *ngIf="searchForm.value.regions?.length > 0">
+                {{searchForm.value.regions.length}} region(s) selected
+              </span>
+              <span *ngIf="!searchForm.value.regions || searchForm.value.regions.length === 0">
+                Select regions
+              </span>
+            </mat-select-trigger>
+            
+            <!-- Search option -->
+            <mat-option class="search-option" (click)="$event.stopPropagation()" [disabled]="true">
+              <input class="search-input" 
+                     [value]="regionSearchText"
+                     (input)="regionSearchText = $any($event.target).value"
+                     placeholder="Type to search..." 
+                     (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()">
+              <mat-icon class="search-icon">search</mat-icon>
+              <button mat-icon-button class="clear-button" 
+                      *ngIf="regionSearchText" 
+                      (click)="regionSearchText = ''; $event.stopPropagation()" 
+                      type="button"
+                      tabindex="-1">
+                <mat-icon>clear</mat-icon>
+              </button>
+            </mat-option>
+            
+            <mat-option *ngFor="let region of sortedRegions$ | async" [value]="region.value">
+              {{region.label}}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>public</mat-icon>
+          <mat-hint>Select one or more regions ({{ (regions$ | async)?.length || 0 }} options)</mat-hint>
+        </mat-form-field>
+
+        <!-- Alert Types (Multi-select with search) - Optional -->
+        <mat-form-field appearance="outline" class="alert-types-field">
+          <mat-label>Alert Types </mat-label>
+          <mat-select formControlName="alertTypes" multiple panelClass="alert-types-panel">
+            <mat-select-trigger>
+              <span *ngIf="searchForm.value.alertTypes?.length > 0">
+                {{searchForm.value.alertTypes.length}} alert type(s) selected
+              </span>
+              <span *ngIf="!searchForm.value.alertTypes || searchForm.value.alertTypes.length === 0">
+                All alert types
+              </span>
+            </mat-select-trigger>
+            
+            <!-- Search option - not selectable -->
+            <mat-option class="search-option" (click)="$event.stopPropagation()" [disabled]="true">
+              <input class="search-input" 
+                     [value]="alertTypeSearchText"
+                     (input)="alertTypeSearchText = $any($event.target).value"
+                     placeholder="Type to search..." 
+                     (click)="$event.stopPropagation()"
+                     (keydown)="$event.stopPropagation()">
+              <mat-icon class="search-icon">search</mat-icon>
+              <button mat-icon-button class="clear-button" 
+                      *ngIf="alertTypeSearchText" 
+                      (click)="alertTypeSearchText = ''; $event.stopPropagation()" 
+                      type="button"
+                      tabindex="-1">
+                <mat-icon>clear</mat-icon>
+              </button>
+            </mat-option>
+            
+            <mat-option *ngFor="let type of sortedAlertTypes$ | async" [value]="type.value">
+              {{type.label}}
+            </mat-option>
+          </mat-select>
+          <mat-icon matPrefix>notification_important</mat-icon>
+          <mat-hint>Select one or more alert types or leave empty for all types ({{ (alertTypes$ | async)?.length || 0 }} options)</mat-hint>
+        </mat-form-field>
+
+        <!-- Date/Time Range -->
+        <div class="date-time-group">
+          <app-date-time-range [formGroup]="searchForm"></app-date-time-range>
+
+          <!-- Priority Selection -->
+          <app-priority-filter
+            class="priority-field"
+            [priorities]="priorities"
+            [label]="'Priority'"
+            [required]="true"
+            (priorityToggled)="onPriorityToggle($event)">
+          </app-priority-filter>
+        </div>
+      </div>
+      </div>
+
+      <app-display-options
+        display-options
+        [collapsed]="displayOptionsCollapsed"
+        [formGroup]="searchForm"
+        [optionalColumns]="optionalColumns"
+        [limitLabel]="'Alert Limit'"
+        (collapsedChange)="displayOptionsCollapsed = $event"
+        (columnToggled)="onColumnToggle($event)"
+        (selectAllClicked)="selectAllColumns()"
+        (deselectAllClicked)="deselectAllColumns()">
+      </app-display-options>
+    </app-search-criteria-layout>
+  </form>
+
+  <!-- Results Section -->
+  <mat-card class="results-card" *ngIf="resultsSubmitted">
+    <mat-card-header>
+      <div class="header-bar">
+        <div class="header-info">
+          <mat-card-title>Station Alerts </mat-card-title>
+          <mat-card-subtitle>{{ dataSource.data.length }} alert(s) found</mat-card-subtitle>
+        </div>
+
+        <div class="header-actions">
+          <mat-paginator 
+            [pageSizeOptions]="[10, 25, 50, 100]"
+            [pageSize]="10"
+            showFirstLastButtons
+            aria-label="Select page">
+          </mat-paginator>
+          
+          <button mat-icon-button [matMenuTriggerFor]="exportMenu" *ngIf="dataSource.data.length > 0" class="export-button">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+      </div>
+    </mat-card-header>
+
+    <mat-menu #exportMenu="matMenu">
+      <button mat-menu-item (click)="exportData('csv')">
+        <mat-icon>description</mat-icon>
+        <span>Export as CSV</span>
+      </button>
+      <button mat-menu-item (click)="exportData('excel')">
+        <mat-icon>table_chart</mat-icon>
+        <span>Export as Excel</span>
+      </button>
+      <button mat-menu-item (click)="exportData('json')">
+        <mat-icon>code</mat-icon>
+        <span>Export as JSON</span>
+      </button>
+      <button mat-menu-item (click)="exportData('xml')">
+        <mat-icon>integration_instructions</mat-icon>
+        <span>Export as XML</span>
+      </button>
+    </mat-menu>
+
+    <mat-card-content>
+      <div class="table-container" [class.loading]="loading">
+        <table mat-table [dataSource]="dataSource" matSort class="results-table">
+          <!-- Base Columns -->
+          <ng-container matColumnDef="alertTimestamp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Timestamp</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.alertTimestamp | date:'medium' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="alertType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Alert Type</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.alertType }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="station">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Station</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.station }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="priority">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Priority</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.priority }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="alertMessage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Alert Message</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.alertMessage }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.status }}</td>
+          </ng-container>
+
+          <!-- Acknowledged By Column -->
+          <ng-container matColumnDef="acknowledgedBy">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Acknowledged By</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.acknowledgedBy || '-' }}</td>
+          </ng-container>
+
+          <!-- Acknowledged At Column -->
+          <ng-container matColumnDef="acknowledgedAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Acknowledged At</th>
+            <td mat-cell *matCellDef="let alert">{{ alert.acknowledgedAt ? (alert.acknowledgedAt | date:'medium') : '-' }}</td>
+          </ng-container>
+
+          <!-- Optional Columns (excluding alert-specific columns already defined above) -->
+          <ng-container *ngFor="let col of filteredOptionalColumns" [matColumnDef]="col.value">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ col.label }}</th>
+            <td mat-cell *matCellDef="let alert">{{ alert[col.value] || '-' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div class="loading-container" *ngIf="loading">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Loading alerts...</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

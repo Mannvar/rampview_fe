@@ -1,0 +1,125 @@
+<div class="report-content">
+  <div class="breadcrumb-header">
+    <app-breadcrumb 
+    [items]="breadcrumbItems"
+    [showBackButton]="true"
+    (back)="backClicked.emit()">
+  </app-breadcrumb>
+    
+    <button 
+      mat-icon-button 
+      type="button"
+      (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+      class="collapse-toggle"
+      [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+      <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+  </div>
+  <mat-card class="alerts-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>warning</mat-icon>
+        Current Callsign Conflicts
+      </mat-card-title>
+      <div class="header-subtitle">Each row represents 2 flights in conflict at a particular station</div>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div class="search-section">
+        <div class="search-box">
+          <mat-icon class="search-icon">search</mat-icon>
+          <input [formControl]="searchControl" 
+            type="text" 
+            placeholder="Search alerts (IATA, flight #, tail, station, date, etc.)" 
+            class="search-input">
+          <button *ngIf="searchControl.value" 
+            mat-icon-button 
+            (click)="clearSearch()" 
+            class="clear-button"
+            title="Clear search">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <div class="search-info" *ngIf="searchControl.value">
+          Found {{ filteredAlerts.length }} of {{ allAlerts.length }} alert(s)
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button mat-raised-button color="primary" type="button" (click)="loadCurrentAlerts()" [disabled]="searching">
+          <mat-icon>refresh</mat-icon>
+          Refresh
+        </button>
+        <button mat-raised-button type="button" (click)="exportAlerts()" 
+          [disabled]="filteredAlerts.length === 0">
+          <mat-icon>download</mat-icon>
+          Export All
+        </button>
+      </div>
+
+      <div *ngIf="searching" class="loading-indicator">
+        <mat-spinner diameter="30"></mat-spinner>
+        <span>Loading alerts...</span>
+      </div>
+
+      <div *ngIf="!searching && filteredAlerts.length > 0" class="table-container">
+        <table mat-table [dataSource]="filteredAlerts" class="results-table">
+          <!-- Index Column -->
+          <ng-container matColumnDef="index">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let element; let i = index">{{ i + 1 }}</td>
+          </ng-container>
+
+          <!-- IATA Column -->
+          <ng-container matColumnDef="iata">
+            <th mat-header-cell *matHeaderCellDef>IATA</th>
+            <td mat-cell *matCellDef="let element">
+              <strong>{{ element.iata }}</strong>
+            </td>
+          </ng-container>
+
+          <!-- Creation Time Column -->
+          <ng-container matColumnDef="creationTime">
+            <th mat-header-cell *matHeaderCellDef>Creation Time</th>
+            <td mat-cell *matCellDef="let element">
+              {{ element.creationTime }}
+            </td>
+          </ng-container>
+
+          <!-- Conflict Column -->
+          <ng-container matColumnDef="conflict">
+            <th mat-header-cell *matHeaderCellDef>Conflict</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="conflict-details" *ngFor="let conflict of element.conflicts">
+                <div class="conflict-item" *ngFor="let detail of conflict.details">
+                  <span>Flt: <strong>{{ detail.flight }}</strong></span>
+                  <span *ngIf="detail.tail">Tail: <strong>{{ detail.tail }}</strong></span>
+                  <span *ngIf="detail.origDest">Orig-Dest: <strong>{{ detail.origDest }}</strong></span>
+                  <span *ngIf="detail.out">Out: <strong>{{ detail.out }}</strong></span>
+                  <span *ngIf="detail.in">In: <strong>{{ detail.in }}</strong></span>
+                </div>
+                <div class="parameter-info">
+                  Parameter: <strong>{{ conflict.parameter }}</strong> at: <strong>{{ conflict.station }}</strong>
+                  <span class="conflict-time">{{ conflict.conflictTime }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div *ngIf="!searching && allAlerts.length > 0 && filteredAlerts.length === 0" class="no-data">
+        <mat-icon>search_off</mat-icon>
+        <p>No alerts match your search</p>
+      </div>
+
+      <div *ngIf="!searching && allAlerts.length === 0" class="no-data">
+        <mat-icon>check_circle</mat-icon>
+        <p>No active callsign conflict alerts</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

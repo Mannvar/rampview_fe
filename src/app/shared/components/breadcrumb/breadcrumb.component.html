@@ -1,0 +1,22 @@
+<nav class="breadcrumb-container">
+  <button 
+    *ngIf="showBackButton" 
+    mat-icon-button 
+    class="back-button" 
+    (click)="onBackClick()"
+    aria-label="Go to home">
+    <mat-icon>home</mat-icon>
+  </button>
+  
+  <ol class="breadcrumb">
+    <li *ngFor="let item of items; let last = last" class="breadcrumb-item">
+      <a *ngIf="item.link && !last" [routerLink]="item.link" class="breadcrumb-link">
+        {{ item.label }}
+      </a>
+      <span *ngIf="!item.link || last" class="breadcrumb-current">
+        {{ item.label }}
+      </span>
+      <mat-icon *ngIf="!last" class="breadcrumb-separator">chevron_right</mat-icon>
+    </li>
+  </ol>
+</nav>
