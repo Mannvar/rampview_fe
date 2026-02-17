@@ -22,10 +22,15 @@ export class LoginComponent implements OnInit {
     private router: Router,
     private authService: AuthService
   ) {
+    // AUTHENTICATION DISABLED - Always redirect to main menu
+    this.router.navigate(['/main-menu']);
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     // Redirect to main menu if already logged in
     if (this.authService.currentUserValue) {
       this.router.navigate(['/main-menu']);
     }
+    */
   }
 
   ngOnInit(): void {
@@ -43,6 +48,10 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit(): void {
+    // AUTHENTICATION DISABLED - Redirect directly to main menu without login
+    this.router.navigate(['/main-menu']);
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     this.submitted = true;
     this.error = '';
 
@@ -62,6 +71,7 @@ export class LoginComponent implements OnInit {
           this.loading = false;
         }
       });
+    */
   }
 
   togglePasswordVisibility(): void {

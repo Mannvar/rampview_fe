@@ -11,6 +11,7 @@ import { LoadingSpinnerComponent } from './components/loading-spinner/loading-sp
 import { FormErrorComponent } from './components/form-error/form-error.component';
 import { BreadcrumbComponent } from './components/breadcrumb/breadcrumb.component';
 import { PageHeaderComponent } from './components/page-header/page-header.component';
+import { AppToolbarComponent } from './components/app-toolbar/app-toolbar.component';
 import { ButtonComponent } from './components/button/button.component';
 import { BadgeComponent } from './components/badge/badge.component';
 import { FilterBarComponent } from './components/filter-bar/filter-bar.component';
@@ -40,6 +41,7 @@ import { DialogService } from './services/dialog.service';
     FormErrorComponent,
     BreadcrumbComponent,
     PageHeaderComponent,
+    AppToolbarComponent,
     ButtonComponent,
     BadgeComponent,
     FilterBarComponent,
@@ -60,6 +62,7 @@ import { DialogService } from './services/dialog.service';
     FormErrorComponent,
     BreadcrumbComponent,
     PageHeaderComponent,
+    AppToolbarComponent,
     ButtonComponent,
     BadgeComponent,
     FilterBarComponent,

@@ -13,6 +13,10 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+    // AUTHENTICATION DISABLED - Always allow access without checking authentication
+    return true;
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     const currentUser = this.authService.currentUserValue;
     
     if (currentUser) {
@@ -32,5 +36,6 @@ export class AuthGuard implements CanActivate {
     // Not logged in, redirect to login page with return URL
     this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
     return false;
+    */
   }
 }

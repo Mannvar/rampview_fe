@@ -1,5 +1,7 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { EnvironmentService } from './environment.service';
 
 /**
  * Available theme options
@@ -96,7 +98,7 @@ export interface ThemeProperties {
 export class ThemeService {
   private readonly STORAGE_KEY = 'app-theme';
   private readonly themeSubject = new BehaviorSubject<Theme>(this.getInitialTheme());
-  
+
   /**
    * Observable of current theme
    */
@@ -182,9 +184,14 @@ export class ThemeService {
     '--shadow-lg': '0 10px 20px rgba(0, 0, 0, 0.5)'
   };
 
-  constructor() {
+  constructor(private http: HttpClient,private environmentService: EnvironmentService) {
     this.initializeTheme();
     this.listenToSystemThemeChanges();
+    
+  }
+
+  getAcarsMessageList(data: any): Observable<any> {
+     return this.http.get<any>(this.environmentService.acarsMessageList);
   }
 
   /**
@@ -315,4 +322,6 @@ export class ThemeService {
   setCustomProperty(property: string, value: string): void {
     document.documentElement.style.setProperty(property, value);
   }
+
+  
 }

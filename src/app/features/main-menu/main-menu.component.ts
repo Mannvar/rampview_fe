@@ -4,6 +4,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { User } from '../../core/models/auth.models';
 import { UserPreferencesService, QuickAccessCard } from '../../core/services/user-preferences.service';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
+import { NavItem, NavSubItem } from '../../shared/components/app-toolbar/app-toolbar.component';
 
 interface SubMenuItem {
   title: string;
@@ -30,6 +31,7 @@ interface MainMenuItem {
 export class MainMenuComponent implements OnInit {
   currentUser: User | null = null;
   mainMenuItems: MainMenuItem[] = [];
+  toolbarNavItems: NavItem[] = [];
   selectedMenu: MainMenuItem | null = null;
   selectedReport: SubMenuItem | null = null;
   quickAccessCards: QuickAccessCard[] = [];
@@ -46,6 +48,7 @@ export class MainMenuComponent implements OnInit {
   ngOnInit(): void {
     this.currentUser = this.authService.currentUserValue;
     this.initializeMenuItems();
+    this.buildToolbarNavItems();
     this.loadQuickAccessCards();
   }
 
@@ -127,6 +130,12 @@ export class MainMenuComponent implements OnInit {
   navigateToCard(card: QuickAccessCard): void {
     if (this.isConfiguringCards) {
       return; // Don't navigate in config mode
+    }
+
+    // Rampview Query navigates via router to its own page
+    if (card.route === '/unified-query') {
+      this.router.navigate(['/unified-query']);
+      return;
     }
     
     // Find the menu item and select it
@@ -396,6 +405,13 @@ export class MainMenuComponent implements OnInit {
         permission: 'viewGtm'
       },
       {
+        title: 'Rampview Query',
+        description: 'Unified query across all messages, alerts, and events',
+        icon: 'manage_search',
+        route: '/unified-query',
+        permission: 'viewUnifiedQuery'
+      },
+      {
         title: 'Help',
         description: 'Get help and documentation',
         icon: 'help',
@@ -412,12 +428,14 @@ export class MainMenuComponent implements OnInit {
     ];
 
     // Filter and prepare menu items based on user permissions
+    // AUTHENTICATION DISABLED - Show all menu items without permission filtering
     this.mainMenuItems = allMainMenuItems.map(item => {
       if (item.subItems) {
-        const filteredSubItems = item.subItems.filter(sub => 
+        // Show all sub-items without checking permissions
+        const filteredSubItems = item.subItems; // .filter(sub => 
           // Help menu items are always visible, check permission for others
-          item.title === 'Help' || this.authService.hasPermission(sub.permission)
-        );
+          // item.title === 'Help' || this.authService.hasPermission(sub.permission)
+        // );
         return {
           title: item.title,
           description: item.description,
@@ -428,7 +446,9 @@ export class MainMenuComponent implements OnInit {
         };
       }
       return item;
-    }).filter(item => {
+    }); // No filtering by permissions
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
+    .filter(item => {
       // Filter out items without permission or items with no visible subItems
       if (item.permission) {
         return this.authService.hasPermission(item.permission);
@@ -438,6 +458,54 @@ export class MainMenuComponent implements OnInit {
       }
       return true;
     });
+    */
+  }
+
+  /** Build the NavItem[] for the shared toolbar from mainMenuItems */
+  buildToolbarNavItems(): void {
+    this.toolbarNavItems = this.mainMenuItems.map(item => {
+      const navItem: NavItem = {
+        title: item.title,
+        icon: item.icon,
+        route: item.route
+      };
+      if (item.subItems && item.subItems.length > 0) {
+        navItem.subItems = item.subItems.map(sub => ({
+          title: sub.title,
+          icon: sub.icon,
+          route: sub.route
+        }));
+      }
+      return navItem;
+    });
+  }
+
+  /** Handle toolbar nav item click (items without sub-menus) */
+  onToolbarNavItemClicked(navItem: NavItem): void {
+    // Find matching MainMenuItem
+    const menuItem = this.mainMenuItems.find(m => m.title === navItem.title);
+    if (menuItem) {
+      // Rampview Query navigates via router to its own page
+      if (menuItem.route === '/unified-query') {
+        this.router.navigate(['/unified-query']);
+        return;
+      }
+      this.selectMainMenu(menuItem);
+    }
+  }
+
+  /** Handle toolbar nav sub-item click */
+  onToolbarNavSubItemClicked(navSubItem: NavSubItem): void {
+    // Find matching SubMenuItem
+    for (const mainItem of this.mainMenuItems) {
+      if (mainItem.subItems) {
+        const subItem = mainItem.subItems.find(s => s.route === navSubItem.route);
+        if (subItem) {
+          this.selectReport(subItem);
+          return;
+        }
+      }
+    }
   }
 
   selectMainMenu(menuItem: MainMenuItem): void {
@@ -474,7 +542,12 @@ export class MainMenuComponent implements OnInit {
   }
 
   logout(): void {
+    // AUTHENTICATION DISABLED - Just navigate to main menu instead of logging out
+    this.router.navigate(['/main-menu']);
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     this.authService.logout();
+    */
   }
 
   get userName(): string {

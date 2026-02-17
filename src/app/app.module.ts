@@ -63,6 +63,9 @@ import { ConfirmDialogComponent } from './features/gtm/confirm-dialog/confirm-di
 // Icon Help Component
 import { IconHelpComponent } from './features/icon-help/icon-help.component';
 
+// Unified Query Component
+import { UnifiedQueryComponent } from './features/unified-query/unified-query.component';
+
 // Interceptors
 import { JwtInterceptor } from './core/interceptors/jwt.interceptor';
 import { ErrorInterceptor } from './core/interceptors/error.interceptor';
@@ -107,7 +110,8 @@ import { environment } from '../environments/environment';
     FocusMessageAccessComponent,
     GtmComponent,
     ConfirmDialogComponent,
-    IconHelpComponent
+    IconHelpComponent,
+    UnifiedQueryComponent
   ],
   imports: [
     BrowserModule,

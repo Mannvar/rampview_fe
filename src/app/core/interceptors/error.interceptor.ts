@@ -21,6 +21,8 @@ export class ErrorInterceptor implements HttpInterceptor {
           return throwError(() => error);
         }
 
+        // AUTHENTICATION DISABLED - No auto-logout on 401 errors
+        /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
         if (error.status === 401) {
           // Don't auto-logout if the 401 came from the logout endpoint itself
           // or from the login endpoint to prevent infinite loops
@@ -29,6 +31,7 @@ export class ErrorInterceptor implements HttpInterceptor {
             this.authService.logout();
           }
         }
+        */
 
         const errorMessage = error.error?.message || error.statusText;
         return throwError(() => new Error(errorMessage));

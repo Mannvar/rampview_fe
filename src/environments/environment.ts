@@ -1,6 +1,16 @@
 export const environment = {
   production: false,
   apiUrl: '/api',  // Use relative path to go through proxy
+  api: {
+        baseUrl: "http://localhost:8999",
+        extension: "/api/v1/rv",
+        endpoints: {
+            messages: {
+                messagesEndpoint: '/messages',
+                acars: '/acars'
+            }
+          }
+        },
   authConfig: {
     issuer: 'https://fedex-dev.okta.com',
     clientId: 'dev-client-id',

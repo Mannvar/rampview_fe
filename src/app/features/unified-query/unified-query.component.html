@@ -1,0 +1,291 @@
+<div class="unified-query-container">
+  <!-- Shared Toolbar -->
+  <app-toolbar
+    [navItems]="toolbarNavItems"
+    [userName]="userName"
+    [employeeId]="currentUser?.employeeId || ''"
+    [showConfigureOption]="false"
+    (homeClicked)="goHome()"
+    (navItemClicked)="onToolbarNavItemClicked($event)"
+    (navSubItemClicked)="onToolbarNavSubItemClicked($event)"
+    (logoutClicked)="logout()">
+  </app-toolbar>
+
+  <!-- Content area -->
+  <div class="content">
+    <div class="report-content">
+      <!-- Breadcrumb Header -->
+      <div class="breadcrumb-header">
+        <app-breadcrumb 
+          [items]="breadcrumbItems"
+          [showBackButton]="true"
+          (back)="goHome()">
+        </app-breadcrumb>
+        
+        <button 
+          mat-icon-button 
+          type="button"
+          (click)="searchCriteriaCollapsed = !searchCriteriaCollapsed"
+          class="collapse-toggle"
+          [attr.aria-label]="searchCriteriaCollapsed ? 'Expand search criteria' : 'Collapse search criteria'">
+          <mat-icon>{{ searchCriteriaCollapsed ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+        </button>
+      </div>
+
+      <!-- Search Criteria -->
+      <app-search-criteria-layout
+        [title]="'Rampview Query - Search Criteria'"
+        [loading]="false"
+        [submitDisabled]="!startDate || !endDate"
+        [hasDisplayOptions]="true"
+        [collapsed]="searchCriteriaCollapsed"
+        (collapsedChange)="searchCriteriaCollapsed = $event"
+        submitLabel="Search"
+        resetLabel="Reset"
+        submitIcon="search"
+        resetIcon="refresh"
+        (submitClicked)="performSearch()"
+        (resetClicked)="resetForm()">
+
+        <div class="search-criteria">
+          <!-- Flight Information -->
+          <div class="search-criteria-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Flight Date</mat-label>
+              <input matInput type="date" [(ngModel)]="flightDate">
+              <mat-icon matPrefix>calendar_today</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Flight Number</mat-label>
+              <input matInput [(ngModel)]="flightNumber" placeholder="e.g., 1234" maxlength="4" style="text-transform: uppercase;">
+              <mat-icon matPrefix>flight</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Flight Leg</mat-label>
+              <input matInput [(ngModel)]="flightLeg" placeholder="e.g., 01" maxlength="2" style="text-transform: uppercase;">
+              <mat-icon matPrefix>format_list_numbered</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="search-criteria-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Tail/Registration#</mat-label>
+              <input matInput [(ngModel)]="tailNumber" placeholder="e.g., N123AB" maxlength="10" style="text-transform: uppercase;">
+              <mat-icon matPrefix>confirmation_number</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Origin Station</mat-label>
+              <input matInput [(ngModel)]="originStation" placeholder="e.g., MEM" maxlength="3" style="text-transform: uppercase;">
+              <mat-icon matPrefix>flight_takeoff</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Destination Station</mat-label>
+              <input matInput [(ngModel)]="destStation" placeholder="e.g., LAX" maxlength="3" style="text-transform: uppercase;">
+              <mat-icon matPrefix>flight_land</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Date/Time Range -->
+          <div class="search-criteria-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Start Date</mat-label>
+              <input matInput type="date" [(ngModel)]="startDate" required>
+              <mat-icon matPrefix>date_range</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Start Time</mat-label>
+              <input matInput type="time" [(ngModel)]="startTime" required>
+              <mat-icon matPrefix>schedule</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>End Date</mat-label>
+              <input matInput type="date" [(ngModel)]="endDate" required>
+              <mat-icon matPrefix>date_range</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>End Time</mat-label>
+              <input matInput type="time" [(ngModel)]="endTime" required>
+              <mat-icon matPrefix>schedule</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Severity Section -->
+          <mat-card class="filter-card">
+            <mat-card-content>
+              <div class="filter-card-header">
+                <mat-checkbox color="primary" [(ngModel)]="severities.all" (change)="toggleAllSeverities()">
+                  <strong>Severity</strong>
+                </mat-checkbox>
+              </div>
+              <div class="filter-chip-grid">
+                <mat-checkbox color="primary" [(ngModel)]="severities.critical" (change)="updateSeverityAll()">3 - Critical</mat-checkbox>
+                <mat-checkbox color="primary" [(ngModel)]="severities.urgent" (change)="updateSeverityAll()">2 - Urgent</mat-checkbox>
+                <mat-checkbox color="primary" [(ngModel)]="severities.exception" (change)="updateSeverityAll()">1 - Exception</mat-checkbox>
+                <mat-checkbox color="primary" [(ngModel)]="severities.normal" (change)="updateSeverityAll()">0 - Normal</mat-checkbox>
+                <mat-checkbox color="primary" [(ngModel)]="severities.info" (change)="updateSeverityAll()">Info Only</mat-checkbox>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <!-- Message & Alert Filters -->
+          <mat-card class="filter-card">
+            <mat-card-content>
+              <div class="filter-card-header">
+                <mat-checkbox color="primary" [(ngModel)]="selectAllMessageTypes" (change)="toggleAllMessageTypes()">
+                  <strong>All Messages, Alerts, and Events</strong>
+                </mat-checkbox>
+
+                <!-- Global error banner with retry -->
+                <button *ngIf="categoriesError" mat-stroked-button color="warn" class="retry-btn" (click)="retryLoadAlertTypes()">
+                  <mat-icon>refresh</mat-icon> Retry loading
+                </button>
+              </div>
+
+              <!-- Loading skeleton -->
+              <div *ngIf="categoriesLoading" class="message-type-grid">
+                <div *ngFor="let cat of messageCategories" class="message-type-card skeleton">
+                  <div class="skeleton-icon"></div>
+                  <div class="skeleton-lines">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line long"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic category dropdowns -->
+              <div *ngIf="!categoriesLoading" class="message-type-grid">
+                <div *ngFor="let cat of messageCategories" class="message-type-card" [class.has-selection]="cat.selectedValues.length > 0" [class.has-error]="cat.hasError">
+                  <div class="message-type-card-header">
+                    <mat-icon class="category-icon">{{ cat.icon }}</mat-icon>
+                    <span class="category-label">{{ cat.label }}</span>
+                    <span *ngIf="cat.options.length > 0 && cat.selectedValues.length > 0" class="selection-badge">
+                      {{ cat.selectedValues.length }}
+                    </span>
+                  </div>
+
+                  <!-- Normal state: options available -->
+                  <ng-container *ngIf="!cat.hasError && cat.options.length > 0">
+                    <mat-form-field appearance="outline" class="message-type-field">
+                      <mat-label>{{ cat.label }}</mat-label>
+                      <mat-select
+                        [(ngModel)]="cat.selectedValues"
+                        [name]="'category_' + cat.backendKey"
+                        (selectionChange)="onCategorySelectionChange()"
+                        multiple
+                        [placeholder]="'Select ' + cat.label">
+                        <mat-select-trigger>
+                          {{ getSelectionSummary(cat) }}
+                        </mat-select-trigger>
+                        <mat-option *ngFor="let opt of cat.options" [value]="opt.ALERT_SUB_TYPE">
+                          <span class="option-content">
+                            <strong>{{ opt.ALERT_SUB_TYPE }}</strong>
+                            <span class="option-desc" *ngIf="opt.DESCRIPTION"> — {{ opt.DESCRIPTION }}</span>
+                          </span>
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </ng-container>
+
+                  <!-- Empty state: no data returned for this category -->
+                  <div *ngIf="!cat.hasError && cat.options.length === 0" class="empty-state">
+                    <mat-icon class="empty-icon">info_outline</mat-icon>
+                    <span>No data available</span>
+                  </div>
+
+                  <!-- Error state -->
+                  <div *ngIf="cat.hasError" class="error-state">
+                    <mat-icon class="error-icon">warning_amber</mat-icon>
+                    <span>Unable to load options</span>
+                  </div>
+                </div>
+              </div>
+
+              <mat-checkbox color="primary" [(ngModel)]="includeProfileMaint" class="profile-checkbox">
+                Include Profile Maintenance selections
+              </mat-checkbox>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <!-- Display Options (projected into the display-options slot) -->
+        <div display-options>
+          <h3 class="display-options-title">Display Options</h3>
+
+          <div class="display-option-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Result Limit</mat-label>
+              <mat-select [(ngModel)]="resultLimit">
+                <mat-option value="500">500</mat-option>
+                <mat-option value="1,000">1,000</mat-option>
+                <mat-option value="5,000">5,000</mat-option>
+                <mat-option value="10,000">10,000</mat-option>
+                <mat-option value="50,000">50,000</mat-option>
+                <mat-option value="100,000">100,000</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="format-options">
+            <div class="format-group">
+              <label class="format-label">Station Format:</label>
+              <mat-radio-group [(ngModel)]="stationFormat" color="primary">
+                <mat-radio-button value="icao">ICAO (ex: KMEM)</mat-radio-button>
+                <mat-radio-button value="iata">IATA (ex: MEM)</mat-radio-button>
+              </mat-radio-group>
+            </div>
+
+            <div class="format-group">
+              <label class="format-label">Aircraft Format:</label>
+              <mat-radio-group [(ngModel)]="aircraftFormat" color="primary">
+                <mat-radio-button value="regNo">Registration (ex: N401FE)</mat-radio-button>
+                <mat-radio-button value="acn">Tail Number (ex: 401)</mat-radio-button>
+              </mat-radio-group>
+            </div>
+          </div>
+
+          <!-- Optional Columns -->
+          <div class="optional-columns">
+            <div class="filter-card-header">
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumnsAll" (change)="toggleAllColumns()">
+                <strong>Optional Columns</strong>
+              </mat-checkbox>
+            </div>
+            <div class="filter-chip-grid columns-grid">
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.messageClass" (change)="updateColumnsAll()">Message Class</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.flightDate" (change)="updateColumnsAll()">Flight Date</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.aircraftTailNumber" (change)="updateColumnsAll()">Aircraft Tail Number</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.stationIATA" (change)="updateColumnsAll()">Station IATA</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.originStationIATA" (change)="updateColumnsAll()">Origin IATA</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.destStationIATA" (change)="updateColumnsAll()">Dest IATA</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.openIndicator" (change)="updateColumnsAll()">Open Indicator</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.flightNumber" (change)="updateColumnsAll()">Flight Number</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.aircraftReg" (change)="updateColumnsAll()">Aircraft Reg</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.stationICAO" (change)="updateColumnsAll()">Station ICAO</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.originStationICAO" (change)="updateColumnsAll()">Origin ICAO</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.destStationICAO" (change)="updateColumnsAll()">Dest ICAO</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.closedDateTime" (change)="updateColumnsAll()">Closed Date/Time</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.flightLeg" (change)="updateColumnsAll()">Flight Leg</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.aircraftFleet" (change)="updateColumnsAll()">Aircraft Fleet</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.gate" (change)="updateColumnsAll()">Gate</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.deptGate" (change)="updateColumnsAll()">Dept Gate</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.arrGate" (change)="updateColumnsAll()">Arr Gate</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.statusCode" (change)="updateColumnsAll()">Status Code</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.launchStage" (change)="updateColumnsAll()">Launch Stage</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.equipmentType" (change)="updateColumnsAll()">Equipment Type</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.deptRampZone" (change)="updateColumnsAll()">Dept Ramp Zone</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.arrRampZone" (change)="updateColumnsAll()">Arr Ramp Zone</mat-checkbox>
+              <mat-checkbox color="primary" [(ngModel)]="optionalColumns.comments" (change)="updateColumnsAll()">Comments</mat-checkbox>
+            </div>
+          </div>
+        </div>
+      </app-search-criteria-layout>
+    </div>
+  </div>
+</div>

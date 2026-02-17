@@ -48,7 +48,8 @@ const users: User[] = [
       viewWeatherMessageAccess: true,
       viewFocusMessageAccess: true,
       viewGtm: true,
-      viewIconHelp: true
+      viewIconHelp: true,
+      viewUnifiedQuery: true
     }
   },
   {
@@ -92,7 +93,8 @@ const users: User[] = [
       viewWeatherMessageAccess: false,
       viewFocusMessageAccess: true,
       viewGtm: false,
-      viewIconHelp: true
+      viewIconHelp: true,
+      viewUnifiedQuery: true
     }
   }
 ];

@@ -1,60 +1,15 @@
 <div class="main-menu-container">
-  <mat-toolbar color="primary" class="toolbar">
-    <div class="toolbar-content">
-      <div class="logo-section" (click)="backToMainMenu()" style="cursor: pointer;">
-        <img class="fedex-logo-img" src="assets/logo.png" alt="FedEx" />
-        <mat-icon class="logo-icon logo-icon-orange">flight_takeoff</mat-icon>
-        <span class="app-title">RampView</span>
-      </div>
-      
-      <!-- Horizontal Navigation Menu -->
-      <nav class="main-nav">
-        <ng-container *ngFor="let item of mainMenuItems">
-          <button mat-button 
-            [matMenuTriggerFor]="item.subItems && item.subItems.length > 0 ? itemMenu : null"
-            (click)="selectMainMenu(item)"
-            class="nav-button">
-            <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
-            <span class="nav-label">{{ item.title }}</span>
-            <mat-icon *ngIf="item.subItems && item.subItems.length > 0" class="dropdown-icon">expand_more</mat-icon>
-          </button>
-
-          <!-- Dropdown menu for items with sub-menu -->
-          <mat-menu #itemMenu="matMenu" class="nav-submenu">
-            <button mat-menu-item 
-              *ngFor="let subItem of item.subItems"
-              (click)="selectReport(subItem)">
-              <mat-icon>{{ subItem.icon }}</mat-icon>
-              <span>{{ subItem.title }}</span>
-            </button>
-          </mat-menu>
-        </ng-container>
-      </nav>
-
-      <div class="user-section">
-        <span class="user-name">{{ userName }}</span>
-        <button mat-icon-button [matMenuTriggerFor]="userMenu">
-          <mat-icon>account_circle</mat-icon>
-        </button>
-        <mat-menu #userMenu="matMenu">
-          <button mat-menu-item disabled>
-            <mat-icon>person</mat-icon>
-            <span>{{ currentUser?.employeeId }}</span>
-          </button>
-          <mat-divider></mat-divider>
-          <button mat-menu-item (click)="toggleCardConfiguration()">
-            <mat-icon>tune</mat-icon>
-            <span>Configure Frontpage</span>
-          </button>
-          <mat-divider></mat-divider>
-          <button mat-menu-item (click)="logout()">
-            <mat-icon>logout</mat-icon>
-            <span>Logout</span>
-          </button>
-        </mat-menu>
-      </div>
-    </div>
-  </mat-toolbar>
+  <app-toolbar
+    [navItems]="toolbarNavItems"
+    [userName]="userName"
+    [employeeId]="currentUser?.employeeId || ''"
+    [showConfigureOption]="true"
+    (homeClicked)="backToMainMenu()"
+    (navItemClicked)="onToolbarNavItemClicked($event)"
+    (navSubItemClicked)="onToolbarNavSubItemClicked($event)"
+    (configureClicked)="toggleCardConfiguration()"
+    (logoutClicked)="logout()">
+  </app-toolbar>
 
   <div class="content">
     <!-- Report View with Criteria and Results -->

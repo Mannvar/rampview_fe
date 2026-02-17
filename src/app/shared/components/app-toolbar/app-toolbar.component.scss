@@ -1,0 +1,172 @@
+.toolbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.toolbar-content {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.fedex-logo-img {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
+.logo-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.logo-icon-orange {
+  color: #ff6600;
+}
+
+.app-title {
+  font-size: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  justify-content: center;
+}
+
+.nav-button {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  white-space: nowrap;
+  padding: 8px 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+  min-width: 0;
+
+  ::ng-deep .mat-button-wrapper {
+    display: flex !important;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+  }
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+
+  &.mat-button-focus-overlay {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    flex-shrink: 0;
+    order: -2 !important;
+  }
+
+  .nav-label {
+    display: inline;
+    flex-grow: 1;
+    order: -1 !important;
+  }
+
+  .dropdown-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    margin-left: 4px;
+    flex-shrink: 0;
+    order: 1 !important;
+  }
+}
+
+.nav-submenu {
+  .mat-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: white;
+}
+
+// Responsive design
+@media (max-width: 1024px) {
+  .nav-label {
+    display: none;
+  }
+
+  .nav-button {
+    padding: 8px 6px;
+  }
+}
+
+@media (max-width: 768px) {
+  .toolbar-content {
+    gap: 12px;
+  }
+
+  .app-title {
+    font-size: 16px;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .main-nav {
+    gap: 2px;
+  }
+
+  .nav-button {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .nav-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .dropdown-icon {
+    display: none;
+  }
+}

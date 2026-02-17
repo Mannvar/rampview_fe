@@ -123,6 +123,11 @@ export class AuthService {
   }
 
   logout(): void {
+    // AUTHENTICATION DISABLED - No logout functionality
+    console.log('Logout called but authentication is disabled');
+    return;
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     // Call backend logout endpoint
     this.http.post(`${environment.apiUrl}/auth/logout`, {}).subscribe({
       next: () => {
@@ -142,6 +147,7 @@ export class AuthService {
         this.router.navigate(['/login']);
       }
     });
+    */
   }
 
   refreshToken(): Observable<string> {
@@ -177,8 +183,13 @@ export class AuthService {
   }
 
   hasPermission(permission: keyof User['permissions']): boolean {
+    // AUTHENTICATION DISABLED - Always return true for all permissions
+    return true;
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     const user = this.currentUserValue;
     return user ? user.permissions[permission] : false;
+    */
   }
 
   getCurrentUser(): Observable<User> {

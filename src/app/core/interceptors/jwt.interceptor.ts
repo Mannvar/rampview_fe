@@ -9,6 +9,10 @@ export class JwtInterceptor implements HttpInterceptor {
   constructor(private authService: AuthService) {}
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    // AUTHENTICATION DISABLED - No JWT token added to requests
+    return next.handle(request);
+
+    /* ORIGINAL AUTHENTICATION CODE - COMMENTED OUT
     // Add authorization header with JWT token if available
     const token = this.authService.getToken();
     
@@ -21,5 +25,6 @@ export class JwtInterceptor implements HttpInterceptor {
     }
 
     return next.handle(request);
+    */
   }
 }

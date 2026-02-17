@@ -1,6 +1,16 @@
 export const environment = {
   production: true,
   apiUrl: 'http://localhost:8080/api',  // Production API URL
+  api: {
+    baseUrl: 'http://localhost:8080',
+    extension: '/v1/rv/',
+    endpoints: {
+      messages: {
+        messagesEndpoint: '/messages',
+        acars: '/acars'
+      }
+    }
+  },
   authConfig: {
     issuer: 'https://fedex.okta.com',
     clientId: 'prod-client-id',

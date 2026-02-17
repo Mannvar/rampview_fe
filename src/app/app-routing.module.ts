@@ -49,13 +49,24 @@ import { GtmComponent } from './features/gtm/gtm.component';
 // Icon Help Component
 import { IconHelpComponent } from './features/icon-help/icon-help.component';
 
+// Unified Query Component
+import { UnifiedQueryComponent } from './features/unified-query/unified-query.component';
+
 const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent },
+  // AUTHENTICATION DISABLED - Default route changed from '/login' to '/main-menu'
+  { path: '', redirectTo: '/main-menu', pathMatch: 'full' },
+  // { path: '', redirectTo: '/login', pathMatch: 'full' },
+  // { path: 'login', component: LoginComponent },
   { 
     path: 'main-menu', 
     component: MainMenuComponent,
     // canActivate: [AuthGuard]
+  },
+  {
+    path: 'unified-query',
+    component: UnifiedQueryComponent,
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
+    data: { permission: 'viewUnifiedQuery' }
   },
   {
     path: 'reports/flight-events-advanced',
@@ -186,75 +197,77 @@ const routes: Routes = [
   {
     path: 'reports/activities-access',
     component: ActivitiesAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewActivitiesAccess' }
   },
   {
     path: 'reports/exceptions-access',
     component: ExceptionsAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewExceptionsAccess' }
   },
   {
     path: 'reports/fleet-manager-column-access',
     component: FleetManagerColumnAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewFleetManagerColumnAccess' }
   },
   {
     path: 'reports/station-manager-column-access',
     component: StationManagerColumnAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewStationManagerColumnAccess' }
   },
   {
     path: 'reports/launch-manager-inbound-access',
     component: LaunchManagerInboundAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewLaunchManagerInboundAccess' }
   },
   {
     path: 'reports/launch-manager-outbound-access',
     component: LaunchManagerOutboundAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewLaunchManagerOutboundAccess' }
   },
   {
     path: 'reports/launch-manager-other-access',
     component: LaunchManagerOtherAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewLaunchManagerOtherAccess' }
   },
   {
     path: 'reports/flight-message-access',
     component: FlightMessageAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewFlightMessageAccess' }
   },
   {
     path: 'reports/weather-message-access',
     component: WeatherMessageAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewWeatherMessageAccess' }
   },
   {
     path: 'reports/focus-message-access',
     component: FocusMessageAccessComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewFocusMessageAccess' }
   },
   {
     path: 'gtm',
     component: GtmComponent,
-    canActivate: [AuthGuard],
+    // canActivate: [AuthGuard], // AUTHENTICATION DISABLED
     data: { permission: 'viewGtm' }
   },
   {
     path: 'help/icon-help',
     component: IconHelpComponent,
-    canActivate: [AuthGuard]
+    // canActivate: [AuthGuard] // AUTHENTICATION DISABLED
   },
-  { path: '**', redirectTo: '/login' }
+  // AUTHENTICATION DISABLED - Wildcard redirect changed from '/login' to '/main-menu'
+  { path: '**', redirectTo: '/main-menu' }
+  // { path: '**', redirectTo: '/login' }
 ];
 
 @NgModule({

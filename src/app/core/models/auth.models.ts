@@ -44,6 +44,7 @@ export interface UserPermissions {
   viewFocusMessageAccess: boolean;
   viewGtm: boolean;
   viewIconHelp: boolean;
+  viewUnifiedQuery: boolean;
 }
 
 export interface LoginRequest {
